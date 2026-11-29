@@ -80,6 +80,15 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
           </a>
 
           <p className="tiny muted" style={{ textAlign: 'center', marginTop: 22 }}>Unlimited skins · full quality export · works on weak internet</p>
+
+          <footer className="site-foot">
+            <nav>
+              <a href="https://ryukgames.com" target="_blank" rel="noopener noreferrer">Ryuk Games</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://wa.me/+918453899194" target="_blank" rel="noopener noreferrer">Contact</a>
+            </nav>
+            <div>© {new Date().getFullYear()} Ryuk Creates · Not affiliated with Moonton</div>
+          </footer>
         </div>
       </div>
       <input ref={file} type="file" accept="image/*" multiple hidden onChange={e => { onUpload([...e.target.files]); e.target.value = '' }} />
