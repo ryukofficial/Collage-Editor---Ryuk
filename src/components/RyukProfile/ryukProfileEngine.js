@@ -802,8 +802,10 @@ export function render(pieces, L, { scale = 1, watermark = false, highlight = nu
   }
   // the number boxes (diamonds, COA, weekly pass) can reach the hero / skin numbers:
   // clear those lines so nothing peeks out half covered
-  const nums = boxes.filter((b) => b.group === 'diamonds');
-  if (nums.length && Math.max(...nums.map((b) => b.x + b.w)) > 940) {
+  // Only boxes that actually sit over that text column (x 940–1340) count — a box
+  // moved off to the side over the skin art must not blur the text it doesn't touch.
+  const nums = boxes.filter((b) => b.group === 'diamonds' && b.x + b.w > 940 && b.x < 1340);
+  if (nums.length) {
     const nt = Math.min(...nums.map((b) => b.y)) - 10, nb = Math.max(...nums.map((b) => b.y + b.h)) + 10;
     const hits = [[815, 862], [862, 905], [928, 972], [972, 1020]].filter(([t, b2]) => b2 > nt && t < nb);
     if (hits.length) {
