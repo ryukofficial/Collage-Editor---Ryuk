@@ -377,15 +377,16 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .ex-item .switch { transform: scale(.8); transform-origin: right center; }
 
 /* Auto Collage: how to take screenshots */
-.howto { border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); margin-bottom: 14px; overflow: hidden; }
-.howto-head { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 14px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
-.howto-steps { list-style: none; margin: 0; padding: 0 14px 6px; }
-.howto-steps li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-.howto-n { flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; display: grid; place-items: center; }
-.howto-body { flex: 1; min-width: 0; }
-.howto-t { font-size: 14px; font-weight: 700; color: var(--text); }
+.howto { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); margin-bottom: 14px; padding: 4px 12px 12px; }
+.howto-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 2px; border: 0; background: transparent; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
+.howto-title { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.howto-sub { display: block; font-size: 12.5px; color: var(--text-3); margin-top: 2px; line-height: 1.45; }
+.howto-step { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 12px; margin-top: 10px; }
+.howto-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.howto-n { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; display: grid; place-items: center; }
+.howto-t { font-size: 14.5px; font-weight: 800; color: var(--text); }
 .howto-d { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-top: 2px; }
-.howto-art { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 10px; }
+.howto-img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
 
 /* Auto Collage results with many per row */
 .skin-grid.compact { gap: 10px 6px; }
