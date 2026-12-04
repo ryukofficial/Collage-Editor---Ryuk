@@ -305,7 +305,6 @@ export async function adminAdjustBalance(phone, amount, note) {
 }
 export const adminFindWallet = async phone => ((await rpc('admin_find_wallet', { p_phone: cleanPhone(phone) })) || [])[0] || null
 export const adminRecentAdjustments = async () => (await rpc('admin_recent_adjustments', {})) || []
-export const adminSaveTiers = tiers => api('admin-save-tiers', { json: { tiers } })
 export const adminUsers = () => api('admin-users', { json: {} })
 export const adminUser = id => api('admin-users', { json: { id } })
 

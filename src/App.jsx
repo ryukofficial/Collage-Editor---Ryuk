@@ -2,7 +2,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import toast from 'react-hot-toast'
-import { Users, X, FolderOpen, Contact, Wallet, Shield, PlusSquare, MessageCircle, Store, Gem, Scissors } from 'lucide-react'
+import { X, FolderOpen, Contact, Wallet, Shield, PlusSquare, MessageCircle, Store, Gem, Scissors } from 'lucide-react'
 import Home from './Home.jsx'
 import Editor from './editor/Editor.jsx'
 import { useBack, Spinner } from './ui/Sheet.jsx'
@@ -23,7 +23,6 @@ const BackgroundSheet = lazy(() => import('./editor/SmallSheets.jsx').then(m => 
 const BannerSheet = lazy(() => import('./editor/SmallSheets.jsx').then(m => ({ default: m.BannerSheet })))
 const CutSheet = lazy(() => import('./editor/ToolsSheets.jsx').then(m => ({ default: m.CutSheet })))
 const WalletPanel = lazy(() => import('./components/WalletPanel.jsx'))
-const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'))
 const AddSkinPanel = lazy(() => import('./components/AddSkinPanel.jsx'))
 const UsersPanel = lazy(() => import('./components/UsersPanel.jsx'))
 const RyukProfile = lazy(() => import('./components/RyukProfile/RyukProfile.jsx'))
@@ -52,8 +51,7 @@ function Drawer({ onClose, open, admin }) {
           <Item icon={Contact} title="Ryuk Profile" sub="Profile showcase edit" onClick={() => go('profile')} />
           <Item icon={Scissors} title="Cut skins" sub="From a screenshot" onClick={() => go('cut')} />
           {walletEnabled && <Item icon={Wallet} title="Wallet" sub={wallet.user ? `Balance ₹${wallet.balance ?? '…'}` : 'Log in or create an account'} onClick={() => go('wallet')} />}
-          {admin && <Item icon={Users} title="Users" sub="Accounts, wallets, activity" onClick={() => go('users')} />}
-          {admin && <Item icon={Shield} title="Admin panel" sub="Skin tiers, wallets" onClick={() => go('admin')} />}
+          {admin && <Item icon={Shield} title="Admin panel" sub="Users, wallets, activity" onClick={() => go('admin')} />}
           <Item icon={PlusSquare} title="Add skins / series" sub="Password protected" onClick={() => go('addskin')} />
           <div className="divider" />
           <Item icon={MessageCircle} title="Contact developer" sub="Chat on WhatsApp" href="https://wa.me/+918453899194" color="#8fb58f" />
@@ -152,7 +150,7 @@ export default function App() {
       case 'banner': return <BannerSheet key={i} onClose={close} onRyukProfile={() => open('profile')} />
       case 'cut': return <CutSheet key={i} onClose={close} onAdded={goEditor} />
       case 'wallet': return <Legacy key={i} onClose={close}><WalletPanel onClose={close} reason={a} /></Legacy>
-      case 'admin': return <Legacy key={i} onClose={close}><AdminPanel onClose={close} onTab={t => { if (t === 'users') open('users'); else { close(); setTimeout(() => open(t), 60) } }} /></Legacy>
+      case 'admin': return <Legacy key={i} onClose={close}><UsersPanel onClose={close} /></Legacy>
       case 'users': return <Legacy key={i} onClose={close}><UsersPanel onClose={close} /></Legacy>
       case 'addskin': return <Legacy key={i} onClose={close}><AddSkinPanel onClose={close} /></Legacy>
       case 'profile': return <Legacy key={i} onClose={close}><RyukProfile onClose={close} onOpenWallet={toWallet} /></Legacy>

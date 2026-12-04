@@ -58,7 +58,7 @@ export default function UsersPanel({ onClose }) {
       <header className="admin-head">
         <button className="icon-btn admin-head-btn" onClick={onClose} aria-label="Back"><ArrowLeft size={19} /></button>
         <div className="grow">
-          <div className="admin-title">Users</div>
+          <div className="admin-title">Admin · Users</div>
           <div className="admin-sub">{s ? `${num(s.total)} accounts` : 'Loading…'}</div>
         </div>
         <button className="icon-btn admin-head-btn" onClick={() => { setData(null); load() }} aria-label="Refresh"><RefreshCw size={17} /></button>
