@@ -595,7 +595,7 @@ export default function RyukProfile({ onClose, onOpenWallet = () => {} }) {
             </div>
             <StayNote active={busy && exporting.current} />
             {confirmPay && !busy && (
-              <p className="rp-note">₹{price} will be taken from your wallet (balance ₹{wallet.balance ?? '…'}). <button type="button" className="rp-link" onClick={() => setConfirmPay(false)}>Cancel</button></p>
+              <p className="rp-note">HD export: ₹{price}. <button type="button" className="rp-link" onClick={() => setConfirmPay(false)}>Cancel</button></p>
             )}
           </>
         )}

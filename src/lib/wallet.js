@@ -214,7 +214,7 @@ export async function walletHistory() {
   return data || []
 }
 
-// ── Paying for Auto Collage (₹10) and Ryuk exports (₹50) ─────────────────────
+// ── Paying for Auto Collage (₹10) and Ryuk exports ─────────────────────
 // The work happens on the phone; the server is only asked to take the money,
 // once, when the result is ready. On a dropped connection we check the wallet
 // history before trying again, so nobody is ever charged twice.
@@ -243,13 +243,16 @@ async function chargeOnce(path, json, note) {
   }
 }
 
-export const PRO_EXPORT_PRICE = 50
+export const PRO_EXPORT_PRICE = 20          // the lowest Ryuk export price (see exportPrice)
 // Auto Collage price for a number of skins (the server works out the real
 // charge; rescans within 30 minutes only pay the difference)
 export const autoCollagePrice = n => (n <= 0 ? 0 : n <= 200 ? 10 : Math.min(40, 10 + 5 * Math.ceil((n - 200) / 100)))
 const newReq = () => (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '')
 export const chargeAutoCollage = found => chargeOnce('scan-charge', { found, req: newReq() }, 'Auto Collage')
-export const chargeProExport = () => chargeOnce('pro-export-charge', {}, 'Export for editing')
+// Ryuk export price for a collage of n skins (the server works out the real
+// charge; the same collage again within 30 minutes only pays the difference)
+export const exportPrice = n => (n <= 0 ? 0 : n <= 200 ? 20 : Math.min(60, 20 + 10 * Math.ceil((n - 200) / 100)))
+export const chargeProExport = (skins, collage) => chargeOnce('pro-export-charge', { skins, collage, req: newReq() }, 'Export for editing')
 
 // ── Paid Ryuk Profile HD export (₹10) ────────────────────────────────────────
 export const PROFILE_EXPORT_PRICE = 10          // shown in the app; the real price is in the database

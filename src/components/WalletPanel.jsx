@@ -420,7 +420,7 @@ export default function WalletPanel({ onClose, reason }) {
                 <div style={{ flex: 1 }}>
                   <p style={{ margin: 0, color: C.text3, fontSize: '12px' }}>Balance · {w.phone} · code {walletCode(w.user)}</p>
                   <p style={{ margin: '2px 0 0', color: C.text, fontSize: '28px', fontWeight: 700 }}>{w.balance == null ? '…' : rupees(w.balance)}</p>
-                  <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '12px' }}>Auto Collage from ₹{AUTO_COLLAGE_PRICE} (only when skins are added) · Ryuk exports ₹50.</p>
+                  <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '12px' }}>Auto Collage from ₹{AUTO_COLLAGE_PRICE} (only when skins are added) · Ryuk exports from ₹20.</p>
                 </div>
               </div>
 

@@ -18,6 +18,7 @@ export const useCollage = create((set, get) => ({
   banner: null,                 // Ryuk profile / banner picture on top: { blobId, w, h, name }
   name: '',                     // project name (when saved as a project)
   projectId: null,
+  payKey: null,                 // identifies this collage for paid re-exports (new collage → new key)
   past: [],
   future: [],
   selected: null,               // id of the selected skin
@@ -25,7 +26,8 @@ export const useCollage = create((set, get) => ({
   // every change goes through here (undo + autosave)
   commit(patch) {
     const s = get()
-    set({ ...patch, past: [...s.past, snap(s)].slice(-HISTORY), future: [] })
+    const reset = Array.isArray(patch.items) && patch.items.length === 0 ? { payKey: null } : {}
+    set({ ...patch, ...reset, past: [...s.past, snap(s)].slice(-HISTORY), future: [] })
     scheduleSave()
   },
   undo() {
@@ -80,12 +82,12 @@ export const useCollage = create((set, get) => ({
     dropThumb(id)
     get().commit({ items: get().items.map(i => (i.id === id ? { ...item, id } : i)) })
   },
-  clear() { get().commit({ items: [], selected: null, banner: null, name: '', projectId: null }) },
+  clear() { get().commit({ items: [], selected: null, banner: null, name: '', projectId: null, payKey: null }) },
   setBg(bg) { get().commit({ bg }) },
   setBanner(banner) { get().commit({ banner }) },
   select(id) { set({ selected: id }) },
   load(doc) {
-    set({ items: doc.items || [], bg: doc.bg || '#000000', banner: doc.banner || null, name: doc.name || '', projectId: doc.projectId || null, past: [], future: [], selected: null })
+    set({ items: doc.items || [], bg: doc.bg || '#000000', banner: doc.banner || null, name: doc.name || '', projectId: doc.projectId || null, payKey: doc.payKey || null, past: [], future: [], selected: null })
     scheduleSave()
   },
 }))
@@ -99,14 +101,14 @@ function scheduleSave() {
 export async function saveNow() {
   const s = useCollage.getState()
   try {
-    await kvSet('current', { items: s.items, bg: s.bg, banner: s.banner, name: s.name, projectId: s.projectId, savedAt: Date.now() })
+    await kvSet('current', { items: s.items, bg: s.bg, banner: s.banner, name: s.name, projectId: s.projectId, payKey: s.payKey, savedAt: Date.now() })
   } catch (err) { console.warn('[autosave]', err?.message) }
 }
 window.addEventListener('pagehide', () => { clearTimeout(saveTimer); saveNow() })
 
 export async function restoreCollage() {
   const doc = await kvGet('current')
-  if (doc) useCollage.setState({ items: doc.items || [], bg: doc.bg || '#000000', banner: doc.banner || null, name: doc.name || '', projectId: doc.projectId || null })
+  if (doc) useCollage.setState({ items: doc.items || [], bg: doc.bg || '#000000', banner: doc.banner || null, name: doc.name || '', projectId: doc.projectId || null, payKey: doc.payKey || null })
   useCollage.setState({ loaded: true })
   return doc
 }
@@ -122,4 +124,14 @@ export function cropOf(item, w = item.w, h = item.h) {
   if (item.crop) return item.crop
   const s = Math.min(w, h)
   return { x: (w - s) / 2, y: (h - s) / 2, s }
+}
+
+// The key of this collage for paid exports (made on first use, saved with it)
+export function collagePayKey() {
+  let k = useCollage.getState().payKey
+  if (!k) {
+    k = (crypto.randomUUID?.() || `${Date.now()}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9]/g, '').slice(0, 32)
+    useCollage.setState({ payKey: k }); scheduleSave()
+  }
+  return k
 }

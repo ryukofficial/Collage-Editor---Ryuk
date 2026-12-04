@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// The Ryuk effect (₹50 export), running on the phone. An exact port of the
+// The Ryuk effect (paid export), running on the phone. An exact port of the
 // server version (api/_pro.js, 30 Oct) — same steps, same numbers:
 //   1. Display-P3 library skins get their original colour numbers back
 //   2. the series logo is made 1.15× bigger — replaced by a clean, sharp copy

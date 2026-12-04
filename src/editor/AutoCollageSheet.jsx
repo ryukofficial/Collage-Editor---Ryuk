@@ -187,13 +187,11 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
     if (!chosen.length || adding.current) return
     adding.current = true
     setError('')
-    setPhase('adding'); setProg({ percent: 0, message: walletEnabled ? 'Taking payment from your wallet…' : '' })
+    setPhase('adding'); setProg({ percent: 0, message: 'Adding skins…' })
     if (walletEnabled) {
       // every add asks the server: within 30 minutes only the difference is charged
       try {
-        const out = await chargeAutoCollage(chosen.length); paidFor.current = true
-        if (out?.charged === 0) toast('No extra charge: these skins are part of your last 30 minutes.')
-        else if (out?.charged > 0) toast.success(`₹${out.charged} taken from your wallet`)
+        await chargeAutoCollage(chosen.length); paidFor.current = true
       } catch (err) {
         setError(walletError(err))
         if (/insufficient_balance|not_logged_in/.test(`${err?.code} ${err?.message}`)) onOpenWallet(walletError(err))
