@@ -1,6 +1,8 @@
 // Home: start a collage in one tap.
+import { RYUK_GAMES_URL, RYUK_GAMES_DEALS } from './lib/ryukGames.js'
 import { useEffect, useRef, useState } from 'react'
-import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Gem } from 'lucide-react'
+import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Gem, CalendarCheck, Crown, Globe } from 'lucide-react'
+const DEAL_ICONS = { gem: Gem, calendar: CalendarCheck, crown: Crown, globe: Globe }
 import { useCollage } from './lib/store.js'
 import { makeThumb } from './lib/projects.js'
 import { loadThumb } from './lib/images.js'
@@ -76,11 +78,32 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             <ChevronRight size={18} className="muted" />
           </button>
 
-          <a className="list-item card" style={{ marginTop: 10, background: 'var(--surface)' }} href="https://ryukgames.com" target="_blank" rel="noopener noreferrer">
-            <span className="li-icon" style={{ color: 'var(--pink)' }}><Gem size={19} /></span>
-            <span className="grow"><span className="h3">Recharge Diamonds</span><br /><span className="small muted">ryukgames.com</span></span>
-            <ChevronRight size={18} className="muted" />
-          </a>
+          <section className="rg">
+            <div className="rg-card">
+              <span className="rg-badge">OUR STORE</span>
+              <div className="rg-title">Ryuk Games</div>
+              <div className="rg-sub">MLBB Diamonds, Weekly Pass and game top-ups, delivered straight to your game ID.</div>
+              <a className="rg-btn" href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">Visit Ryuk Games</a>
+            </div>
+            <div className="rg-deals">
+              <div className="rg-head"><span>Ryuk Games deals</span><a href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">See all <ChevronRight size={14} /></a></div>
+              <div className="rg-grid">
+                {RYUK_GAMES_DEALS.map(d => {
+                  const Icon = DEAL_ICONS[d.icon] || Gem
+                  return (
+                    <a key={d.title} className="rg-deal" href={d.url} target="_blank" rel="noopener noreferrer">
+                      <span className="rg-ic"><Icon size={20} /></span>
+                      <span className="rg-dt">
+                        <span className="rg-dn">{d.title}</span>
+                        <span className="rg-ds">{d.sub}</span>
+                        <span className="rg-dp">{d.price ? <>{d.price}{d.off && <> · {d.off}</>}</> : 'Top up'}</span>
+                      </span>
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          </section>
 
           <p className="tiny muted" style={{ textAlign: 'center', marginTop: 22 }}>Unlimited skins · full quality export · works on weak internet</p>
 

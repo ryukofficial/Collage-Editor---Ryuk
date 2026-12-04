@@ -395,3 +395,20 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .skin-grid.compact .skin-sub { font-size: 9.5px; }
 .skin-grid.compact .skin-check { width: 18px; height: 18px; top: 3px; right: 3px; }
 .skin-grid.compact .skin-check svg { width: 11px; height: 11px; }
+/* Ryuk Games on the home page */
+.rg { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+.rg-card { border-radius: 16px; padding: 16px; background: var(--navy); color: #fff; border: 1px solid rgba(255,255,255,.06); }
+.rg-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #9fbcff; background: rgba(47,107,255,.18); border-radius: 999px; padding: 4px 10px; }
+.rg-title { font: 800 20px var(--font-display, inherit); margin-top: 8px; letter-spacing: -.01em; }
+.rg-sub { font-size: 13px; color: #aab3c5; margin-top: 4px; line-height: 1.5; }
+.rg-btn { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 14px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.rg-deals { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); padding: 14px; }
+.rg-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.rg-head a { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.rg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rg-deal { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); text-decoration: none; color: inherit; min-width: 0; }
+.rg-ic { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--navy); color: #8fb0ff; display: grid; place-items: center; }
+.rg-dt { min-width: 0; display: flex; flex-direction: column; }
+.rg-dn { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.25; }
+.rg-ds { font-size: 11px; color: var(--text-3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rg-dp { font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 3px; }
