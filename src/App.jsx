@@ -11,7 +11,7 @@ import { startStorage, rememberVersion, cleanUnusedUploads } from './lib/project
 import { loadSkinIndex } from './lib/skins.js'
 import { addUploads } from './lib/add.js'
 import { persistStorage } from './lib/db.js'
-import { useWallet, walletEnabled } from './lib/wallet.js'
+import { useWallet, walletEnabled, finishCashfreeReturn, walletError } from './lib/wallet.js'
 
 const PickerSheet = lazy(() => import('./editor/PickerSheet.jsx'))
 const AutoCollageSheet = lazy(() => import('./editor/AutoCollageSheet.jsx'))
@@ -81,6 +81,27 @@ export default function App() {
     const keep = setInterval(rememberVersion, 120000)
     return () => clearInterval(keep)
   }, [])
+
+  // back from a Cashfree payment (…/?cf_order=…): confirm it and add the money
+  const cfDone = useRef(false)
+  useEffect(() => {
+    if (cfDone.current || !wallet.ready) return
+    const q = new URLSearchParams(window.location.search)
+    const orderId = q.get('cf_order')
+    if (!orderId) return
+    cfDone.current = true
+    q.delete('cf_order')
+    window.history.replaceState(null, '', window.location.pathname + (q.toString() ? `?${q}` : '') + window.location.hash)
+    if (!wallet.user) { toast.error('Log in to see your payment.'); return }
+    const t = toast.loading('Checking your payment…')
+    finishCashfreeReturn(orderId)
+      .then(out => {
+        if (out.paid) toast.success(out.credited === false ? 'Payment already added to your wallet.' : 'Payment received. Money added to your wallet!', { id: t, duration: 5000 })
+        else if (out.status === 'PENDING') toast('Payment not confirmed yet. If you paid, the money is added automatically once your bank confirms.', { id: t, duration: 7000 })
+        else toast.error('The payment was not completed. No money was taken.', { id: t, duration: 6000 })
+      })
+      .catch(err => toast.error(walletError(err), { id: t }))
+  }, [wallet.ready, wallet.user])
 
   const open = useCallback((k, a) => setSheets(s => [...s, { k, a }]), [])
   const closeTop = useCallback(k => setSheets(s => (k ? s.filter(x => x.k !== k) : s.slice(0, -1))), [])

@@ -5,6 +5,7 @@ import {
   useWallet, walletEnabled, signUp, logIn, logOut, refreshWallet, walletHistory,
   AUTO_COLLAGE_PRICE, walletError, cleanPhone, UPI_ID, UPI_NAME, upiLink, whatsappLink,
   adminAdjustBalance, adminFindWallet, adminRecentAdjustments,
+  cashfreeEnabled, startCashfreeTopUp, CASHFREE_MIN, CASHFREE_MAX,
 } from '../lib/wallet.js'
 
 // ── Look (same palette as the rest of the app) ───────────────────────────────
@@ -176,6 +177,46 @@ function AddMoney({ phone, code }) {
   )
 }
 
+// ── Add money instantly with Cashfree ────────────────────────────────────────
+function CashfreeTopUp({ onManual }) {
+  const [amount, setAmount] = useState('100')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const n = Number(amount) || 0
+  const ok = n >= CASHFREE_MIN && n <= CASHFREE_MAX
+
+  const pay = async () => {
+    if (busy || !ok) return
+    setBusy(true); setError('')
+    try { await startCashfreeTopUp(n) }             // the page moves to Cashfree
+    catch (err) { setError(err?.code ? walletError(err) : (err?.message || walletError(err))); setBusy(false) }
+  }
+
+  return (
+    <div style={section}>
+      <p style={{ margin: '0 0 4px', color: C.text, fontSize: '14px', fontWeight: 700 }}>Add money</p>
+      <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>UPI, cards or net banking. Added to your wallet as soon as the payment goes through.</p>
+      <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
+        {[50, 100, 200, 500].map(v => (
+          <button key={v} type="button" onClick={() => setAmount(String(v))}
+            style={{ ...btn, flex: '1 1 0', height: '36px', fontSize: '13px', background: n === v ? C.border : C.raised, color: n === v ? C.text : C.text2 }}>
+            {rupees(v)}
+          </button>
+        ))}
+      </div>
+      <input style={{ ...input, marginBottom: '10px' }} inputMode="numeric" aria-label="Amount in rupees" placeholder={`₹${CASHFREE_MIN} – ₹${CASHFREE_MAX}`}
+        value={amount} onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 5))} />
+      <button type="button" onClick={pay} disabled={busy || !ok} style={{ ...btnPrimary, width: '100%', opacity: busy || !ok ? 0.6 : 1 }}>
+        {busy ? 'Opening payment…' : ok ? `Pay ${rupees(n)}` : `Enter ₹${CASHFREE_MIN} – ₹${CASHFREE_MAX}`}
+      </button>
+      {error && <p style={errorText}>{error}</p>}
+      <p style={{ margin: '10px 0 0', color: C.text3, fontSize: '11px', lineHeight: 1.5 }}>
+        Payments are handled securely by Cashfree. <button type="button" onClick={onManual} style={{ background: 'none', border: 'none', padding: 0, color: C.text2, textDecoration: 'underline', fontSize: '11px', cursor: 'pointer' }}>Pay by UPI QR and WhatsApp instead</button>
+      </p>
+    </div>
+  )
+}
+
 // ── Activity list ────────────────────────────────────────────────────────────
 const TITLES = { topup: 'Money added', charge: 'Auto Collage scan', refund: 'Refund · nothing found' }
 function History({ data }) {
@@ -186,7 +227,7 @@ function History({ data }) {
       {data.map((x, i) => (
         <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', borderTop: i ? `1px solid ${C.divider}` : 'none' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{x.note === 'Ryuk Profile HD export' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
+            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
             <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '11px' }}>{when(x.created_at)}</p>
           </div>
           <span style={{ color: x.amount < 0 ? C.text2 : C.green, fontSize: '14px', fontWeight: 700, flexShrink: 0 }}>
@@ -331,7 +372,9 @@ export default function WalletPanel({ onClose, reason }) {
 
               {reason && <p style={{ margin: '0 0 12px', color: C.amber, fontSize: '13px', lineHeight: 1.5 }}>{reason}</p>}
 
-              {!showAdd ? (
+              {cashfreeEnabled && showAdd !== 'manual' ? (
+                <CashfreeTopUp onManual={() => setShowAdd('manual')} />
+              ) : !showAdd ? (
                 <button type="button" onClick={() => setShowAdd(true)} style={{ ...btnPrimary, width: '100%', marginBottom: '12px' }}>Add money</button>
               ) : (
                 <AddMoney phone={w.phone} code={walletCode(w.user)} />

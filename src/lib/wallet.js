@@ -129,6 +129,10 @@ const MESSAGES = {
   export_closed:        'This export has ended. Please export again.',
   export_used_up:       'This export is already complete.',
   unknown_export:       'This export could not be found. Please export again.',
+  too_many_orders:      'Too many payments started in the last hour. Please try again later.',
+  unknown_order:        'That payment could not be found.',
+  amount_mismatch:      'The amount paid does not match. Contact us on WhatsApp.',
+  payment_failed:       'The payment could not be started. Please try again.',
 }
 export function walletError(err) {
   const msg = `${err?.code || ''} ${err?.message || (typeof err === 'string' ? err : '')}`
@@ -241,6 +245,46 @@ export const chargeProExport = () => chargeOnce('pro-export-charge', {}, 'Export
 // ── Paid Ryuk Profile HD export (₹10) ────────────────────────────────────────
 export const PROFILE_EXPORT_PRICE = 10          // shown in the app; the real price is in the database
 export const chargeProfileExport = () => chargeOnce('profile-export', {}, null)
+
+// ── Add money with Cashfree (UPI, cards, net banking) ───────────────────────
+// Switched on by VITE_CASHFREE=1 in Vercel once the server keys are set.
+// The money is added by the server only after Cashfree confirms the payment.
+export const cashfreeEnabled = walletEnabled && /^(1|on|true|yes)$/i.test(String(import.meta.env.VITE_CASHFREE || ''))
+export const CASHFREE_MIN = 10, CASHFREE_MAX = 10000
+let _sdk = null
+function cashfreeSdk() {
+  if (!_sdk) {
+    _sdk = new Promise((resolve, reject) => {
+      if (window.Cashfree) return resolve(window.Cashfree)
+      const s = document.createElement('script')
+      s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'
+      s.async = true
+      s.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error('payment_failed')))
+      s.onerror = () => { _sdk = null; reject(new Error('Could not load the payment page. Check your internet and try again.')) }
+      document.head.appendChild(s)
+    })
+  }
+  return _sdk
+}
+export async function startCashfreeTopUp(amount) {
+  const n = Math.round(Number(amount))
+  if (!Number.isInteger(n) || n < CASHFREE_MIN || n > CASHFREE_MAX) throw new Error(`Enter an amount from ₹${CASHFREE_MIN} to ₹${CASHFREE_MAX}.`)
+  const [order, Cashfree] = await Promise.all([api('cashfree-order', { json: { amount: n } }), cashfreeSdk()])
+  try { sessionStorage.setItem('cf_order', order.orderId) } catch { /* only a backup */ }
+  const cf = Cashfree({ mode: order.mode === 'sandbox' ? 'sandbox' : 'production' })
+  await cf.checkout({ paymentSessionId: order.sessionId, redirectTarget: '_self' })
+}
+// After coming back from Cashfree (…/?cf_order=…). Asks the server a few times,
+// because the bank can take a moment to confirm.
+export async function finishCashfreeReturn(orderId) {
+  for (let i = 0; i < 5; i++) {
+    const out = await api('cashfree-verify', { json: { orderId } })
+    if (out.paid) { await refreshWallet().catch(() => {}); return out }
+    if (/^(EXPIRED|TERMINATED|TERMINATION_REQUESTED)$/.test(out.status)) return out
+    await new Promise(r => setTimeout(r, 2500))
+  }
+  return { paid: false, status: 'PENDING' }
+}
 
 // ── Admin ────────────────────────────────────────────────────────────────────
 async function rpc(fn, args) {
