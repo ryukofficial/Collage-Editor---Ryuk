@@ -26,7 +26,7 @@ function loadSaved() {
   } catch { return base }
 }
 
-export default function AdminPanel({ onClose }) {
+export default function AdminPanel({ onClose, onTab }) {
   const [assignments, setAssignments] = useState(loadSaved)
   const [search, setSearch] = useState('')
   const [filterTier, setFilterTier] = useState('All')
@@ -227,6 +227,16 @@ export default function AdminPanel({ onClose }) {
           >✕</button>
         </div>
       </div>
+
+      {/* Admin sections */}
+      {onTab && (
+        <nav className="admin-tabs" aria-label="Admin sections">
+          <button onClick={() => onTab('users')}>Users</button>
+          <button className="on" aria-current="page">Skins &amp; tiers</button>
+          <button onClick={() => onTab('addskin')}>Add skins</button>
+          <button onClick={() => onTab('wallet')}>Wallets</button>
+        </nav>
+      )}
 
       {/* Stats / tier filter bar */}
       <div style={{
