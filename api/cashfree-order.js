@@ -16,8 +16,8 @@ export default handler(['POST'], async (req, res) => {
   const rows = await rpcService('svc_cashfree_create', { p_user: uid, p_order: orderId, p_amount: n })
   const phone = String((Array.isArray(rows) ? rows[0] : rows)?.phone || '').replace(/\D/g, '').slice(-10)
 
-  const host = req.headers['x-forwarded-host'] || req.headers.host
-  const site = `https://${host}`
+  // a fixed address, never taken from request headers
+  const site = (process.env.SITE_URL || 'https://www.ryukcreates.shop').replace(/\/+$/, '')
   const order = await cashfree('/orders', {
     method: 'POST',
     body: {

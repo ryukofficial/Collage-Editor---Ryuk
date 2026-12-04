@@ -40,7 +40,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 // the code, so it can't be read or guessed from the public repository.
 function passwordOk(pw) {
   const env = process.env.ADD_SKIN_PASSWORD || ''
-  if (env.length < 8) throw httpError(503, 'not_configured')
+  if (env.length < 12) throw httpError(503, 'not_configured')      // a long password: guessing is hopeless
   if (typeof pw !== 'string' || pw.length < 1 || pw.length > 100) return false
   const a = crypto.createHash('sha256').update(pw).digest(), b = crypto.createHash('sha256').update(env).digest()
   return crypto.timingSafeEqual(a, b)
