@@ -17,7 +17,7 @@ export const FALLBACK_DEALS = [
 const safeUrl = u => (typeof u === 'string' && /^https:\/\/(www\.)?ryukgames\.com\//.test(u) ? u : null)
 const rupees = n => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
-let cache = null
+let cache = null, bannerCache = []
 async function loadDeals() {
   if (cache) return cache
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 6000)
@@ -31,13 +31,17 @@ async function loadDeals() {
       out.push({ title: g.name.slice(0, 40), sub: String(g.note || '').slice(0, 40), price: g.from ? `from ${rupees(g.from)}` : '', image: safeUrl(g.image), url })
       if (g.weekly && g.weekly.price) out.push({ title: String(g.weekly.name || 'Weekly Diamond Pass').slice(0, 40), sub: g.name.slice(0, 40), price: rupees(g.weekly.price), image: safeUrl(g.weekly.image) || safeUrl(g.image), url })
     }
+    bannerCache = (data?.banners || []).map(b => ({
+      image: safeUrl(b.mobileImage) || safeUrl(b.image), url: safeUrl(b.url) || RYUK_GAMES_URL,
+      title: b.ownText ? '' : String(b.title || '').slice(0, 60), subtitle: b.ownText ? '' : String(b.subtitle || '').slice(0, 140),
+    })).filter(b => b.image).slice(0, 6)
     cache = out.slice(0, 6)
     return cache.length ? cache : null
   } catch { return null } finally { clearTimeout(t) }
 }
 
-export function useRyukGamesDeals() {
-  const [deals, setDeals] = useState(cache)
-  useEffect(() => { let on = true; loadDeals().then(d => { if (on && d) setDeals(d) }); return () => { on = false } }, [])
-  return deals || FALLBACK_DEALS
+export function useRyukGames() {
+  const [state, setState] = useState({ deals: cache, banners: bannerCache })
+  useEffect(() => { let on = true; loadDeals().then(d => { if (on) setState({ deals: d, banners: bannerCache }) }); return () => { on = false } }, [])
+  return { deals: state.deals || FALLBACK_DEALS, banners: state.banners }
 }

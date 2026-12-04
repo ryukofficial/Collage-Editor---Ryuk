@@ -1,5 +1,6 @@
 // Home: start a collage in one tap.
-import { RYUK_GAMES_URL, useRyukGamesDeals } from './lib/ryukGames.js'
+import { RYUK_GAMES_URL, useRyukGames } from './lib/ryukGames.js'
+import StoreBanners from './components/StoreBanners.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Gem, CalendarCheck, Crown, Globe } from 'lucide-react'
 const DEAL_ICONS = { gem: Gem, calendar: CalendarCheck, crown: Crown, globe: Globe }
@@ -9,7 +10,7 @@ import { loadThumb } from './lib/images.js'
 import { useWallet, walletEnabled, AUTO_COLLAGE_PRICE } from './lib/wallet.js'
 
 export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
-  const deals = useRyukGamesDeals()
+  const { deals, banners } = useRyukGames()
   const items = useCollage(s => s.items)
   const bg = useCollage(s => s.bg)
   const name = useCollage(s => s.name)
@@ -86,6 +87,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               <div className="rg-sub">MLBB Diamonds, Weekly Pass and game top-ups, delivered straight to your game ID.</div>
               <a className="rg-btn" href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">Visit Ryuk Games</a>
             </div>
+            {banners.length > 0 && <StoreBanners items={banners} />}
             <div className="rg-deals">
               <div className="rg-head"><span>Ryuk Games deals</span><a href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">See all <ChevronRight size={14} /></a></div>
               <div className="rg-grid">
