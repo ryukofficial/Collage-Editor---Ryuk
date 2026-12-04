@@ -17,7 +17,7 @@ export const FALLBACK_DEALS = [
 const safeUrl = u => (typeof u === 'string' && /^https:\/\/(www\.)?ryukgames\.com\//.test(u) ? u : null)
 const rupees = n => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
-let cache = null, bannerCache = []
+let cache = null, bannerCache = [], weeklyCache = null
 async function loadDeals() {
   if (cache) return cache
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 6000)
@@ -35,13 +35,16 @@ async function loadDeals() {
       image: safeUrl(b.mobileImage) || safeUrl(b.image), url: safeUrl(b.url) || RYUK_GAMES_URL,
       title: b.ownText ? '' : String(b.title || '').slice(0, 60), subtitle: b.ownText ? '' : String(b.subtitle || '').slice(0, 140),
     })).filter(b => b.image).slice(0, 6)
+    // the Weekly Diamond Pass of the first game that sells one (live price)
+    const wg = (data?.games || []).find(g => g?.weekly?.price && safeUrl(g.url))
+    weeklyCache = wg ? { price: rupees(wg.weekly.price), url: safeUrl(wg.url), image: safeUrl(wg.weekly.image) || safeUrl(wg.image) } : null
     cache = out.slice(0, 6)
     return cache.length ? cache : null
   } catch { return null } finally { clearTimeout(t) }
 }
 
 export function useRyukGames() {
-  const [state, setState] = useState({ deals: cache, banners: bannerCache })
-  useEffect(() => { let on = true; loadDeals().then(d => { if (on) setState({ deals: d, banners: bannerCache }) }); return () => { on = false } }, [])
-  return { deals: state.deals || FALLBACK_DEALS, banners: state.banners }
+  const [state, setState] = useState({ deals: cache, banners: bannerCache, weekly: weeklyCache })
+  useEffect(() => { let on = true; loadDeals().then(d => { if (on) setState({ deals: d, banners: bannerCache, weekly: weeklyCache }) }); return () => { on = false } }, [])
+  return { deals: state.deals || FALLBACK_DEALS, banners: state.banners, weekly: state.weekly }
 }

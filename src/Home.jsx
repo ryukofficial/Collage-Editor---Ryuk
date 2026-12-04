@@ -3,15 +3,14 @@ import { RYUK_GAMES_URL, useRyukGames } from './lib/ryukGames.js'
 import StoreBanners from './components/StoreBanners.jsx'
 import AutoCollageHowTo from './editor/AutoCollageHowTo.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Gem, CalendarCheck, Crown, Globe } from 'lucide-react'
-const DEAL_ICONS = { gem: Gem, calendar: CalendarCheck, crown: Crown, globe: Globe }
+import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, CalendarCheck } from 'lucide-react'
 import { useCollage } from './lib/store.js'
 import { makeThumb } from './lib/projects.js'
 import { loadThumb } from './lib/images.js'
 import { useWallet, walletEnabled, AUTO_COLLAGE_PRICE } from './lib/wallet.js'
 
 export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
-  const { deals, banners } = useRyukGames()
+  const { banners, weekly } = useRyukGames()
   const items = useCollage(s => s.items)
   const bg = useCollage(s => s.bg)
   const name = useCollage(s => s.name)
@@ -66,8 +65,6 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             </div>
           </button>
 
-          <div style={{ marginTop: 14 }}><AutoCollageHowTo open sub="Capture your Owned skins like this, then tap Upload screenshots above." /></div>
-
           <div className="tile-grid">
             {tiles.map(t => (
               <button key={t.title} className="tile" onClick={t.on}>
@@ -83,6 +80,8 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             <ChevronRight size={18} className="muted" />
           </button>
 
+          <div style={{ marginTop: 10 }}><AutoCollageHowTo open={false} sub="Capture your Owned skins like this, then tap Upload screenshots at the top." /></div>
+
           <section className="rg">
             <a className="rg-card" href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">
               <span className="rg-row">
@@ -96,24 +95,12 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               <span className="rg-btn">Visit Ryuk Games <ChevronRight size={17} /></span>
             </a>
             {banners.length > 0 && <StoreBanners items={banners} />}
-            <div className="rg-deals">
-              <div className="rg-head"><span>Ryuk Games deals</span><a href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">See all <ChevronRight size={14} /></a></div>
-              <div className="rg-grid">
-                {deals.map(d => {
-                  const Icon = DEAL_ICONS[d.icon] || Gem
-                  return (
-                    <a key={d.title + d.sub} className="rg-deal" href={d.url} target="_blank" rel="noopener noreferrer">
-                      <span className="rg-ic">{d.image ? <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <Icon size={20} />}</span>
-                      <span className="rg-dt">
-                        <span className="rg-dn">{d.title}</span>
-                        {d.sub && <span className="rg-ds">{d.sub}</span>}
-                        <span className="rg-dp">{d.price || 'Top up'}</span>
-                      </span>
-                    </a>
-                  )
-                })}
-              </div>
-            </div>
+            <a className="rg-weekly" href={weekly?.url || RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">
+              <span className="rg-wic">{weekly?.image ? <img src={weekly.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <CalendarCheck size={20} />}</span>
+              <span className="grow"><span className="rg-wt">Weekly Diamond Pass</span><span className="rg-ws">Mobile Legends · Ryuk Games</span></span>
+              <span className="rg-wp">{weekly?.price || 'See price'}</span>
+              <ChevronRight size={17} className="muted" />
+            </a>
           </section>
 
           <p className="tiny muted" style={{ textAlign: 'center', marginTop: 22 }}>Unlimited skins · full quality export · works on weak internet</p>

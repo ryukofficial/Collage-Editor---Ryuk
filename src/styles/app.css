@@ -397,13 +397,13 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .skin-grid.compact .skin-check svg { width: 11px; height: 11px; }
 /* Ryuk Games on the home page */
 .rg { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
-.rg-card { display: block; border-radius: 16px; padding: 16px; background: #2a1466; color: #fff; text-decoration: none; }
+.rg-card { display: block; border-radius: 16px; padding: 16px; background: var(--navy); color: #fff; text-decoration: none; }
 .rg-row { display: flex; align-items: center; gap: 12px; }
 .rg-logo { flex: none; border-radius: 12px; }
 .rg-name { display: flex; flex-direction: column; }
 .rg-title { font: 800 19px/1.2 var(--font-display, inherit); letter-spacing: -.01em; }
-.rg-tag { font-size: 12px; font-weight: 600; color: #b9a8f0; margin-top: 1px; }
-.rg-sub { display: block; font-size: 13px; color: #ddd5fb; margin-top: 12px; line-height: 1.5; }
+.rg-tag { font-size: 12px; font-weight: 600; color: #8f9bb8; margin-top: 1px; }
+.rg-sub { display: block; font-size: 13px; color: #aab3c5; margin-top: 12px; line-height: 1.5; }
 .rg-btn { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; margin-top: 14px; border-radius: 12px; background: #ff2e55; color: #fff; font-weight: 800; }
 .rg-deals { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); padding: 14px; }
 .rg-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
@@ -429,3 +429,12 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .sb-dots { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 5px; }
 .sb-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.45); transition: width .2s; }
 .sb-dots i.on { width: 16px; background: #fff; }
+
+.rg-weekly { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface); color: inherit; text-decoration: none; }
+.rg-wic { flex: none; width: 42px; height: 42px; border-radius: 10px; background: var(--navy); color: #8fb0ff; display: grid; place-items: center; overflow: hidden; }
+.rg-wic img { width: 100%; height: 100%; object-fit: cover; }
+.rg-wt { display: block; font-size: 14px; font-weight: 700; color: var(--text); }
+.rg-ws { display: block; font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+.rg-wp { font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.howto-head { align-items: center; }
+.howto-ic { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--accent-soft, #eaf0ff); color: var(--accent); display: grid; place-items: center; }

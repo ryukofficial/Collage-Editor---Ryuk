@@ -1,7 +1,7 @@
 // "How to take screenshots" for Auto Collage: two steps, each with a real,
 // marked game screenshot (friends' names in the lobby are hidden).
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, HelpCircle } from 'lucide-react'
 
 const STEPS = [
   { img: '/howto/step1.webp', t: 'Open Collection', d: <>From the lobby, tap <b>Collection</b> in the bottom bar.</> },
@@ -13,8 +13,10 @@ export default function AutoCollageHowTo({ open: initial = true, sub = 'Capture 
   return (
     <section className="howto">
       <button className="howto-head" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-        <span>
+        {!open && <span className="howto-ic"><HelpCircle size={19} /></span>}
+        <span className="grow">
           <span className="howto-title">How to take screenshots</span>
+          {!open && <span className="howto-sub">For Auto Collage · tap to see the steps</span>}
           {open && <span className="howto-sub">{sub}</span>}
         </span>
         <ChevronDown size={18} style={{ flex: 'none', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
