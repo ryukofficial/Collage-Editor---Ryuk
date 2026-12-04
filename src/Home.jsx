@@ -94,7 +94,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               <a href="/about.html">About</a><a href="/contact.html">Contact us</a><a href="/terms.html">Terms</a>
               <a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a><a href="/delivery.html">Delivery</a>
             </nav>
-            <div>Operated by Ryuk Official Store · Udyam UDYAM-AS-11-0004310 · Haflong, Assam</div>
+            <div>Operated by Ryuk Official Store · Udyam UDYAM-AS-11-0004310 · Haflong, Assam · <a href="mailto:ryukofficialstore@gmail.com">ryukofficialstore@gmail.com</a></div>
             <div>© {new Date().getFullYear()} Ryuk Creates · Not affiliated with Moonton</div>
           </footer>
         </div>
