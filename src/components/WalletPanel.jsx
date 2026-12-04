@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { X, LogOut, RefreshCw, Copy, Check } from 'lucide-react'
+import { X, LogOut, RefreshCw, Copy, Check, Eye, EyeOff } from 'lucide-react'
 import QRCode from 'qrcode'
 import {
   useWallet, walletEnabled, signUp, logIn, logOut, refreshWallet, walletHistory,
   AUTO_COLLAGE_PRICE, walletError, cleanPhone, UPI_ID, UPI_NAME, upiLink, whatsappLink,
-  adminAdjustBalance, adminFindWallet, adminRecentAdjustments,
+  adminAdjustBalance, adminFindWallet, adminRecentAdjustments, validPhone, validName, setMyName,
   cashfreeEnabled, startCashfreeTopUp, CASHFREE_MIN, CASHFREE_MAX,
 } from '../lib/wallet.js'
 
@@ -33,22 +33,28 @@ const rupees = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 const when = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 // ── Log in / sign up ─────────────────────────────────────────────────────────
-function AuthForm({ reason }) {
+// Full-screen log in / create account page
+function AuthScreen({ reason, onClose }) {
   const [mode, setMode] = useState('login')      // login | signup
+  const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [password2, setPassword2] = useState('')
+  const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const signup = mode === 'signup'
 
   const submit = async e => {
     e.preventDefault()
     setError('')
-    if (mode === 'signup' && password !== password2) { setError('The two passwords are different.'); return }
+    if (signup && !validName(name)) { setError('Enter your name.'); return }
+    if (!validPhone(phone)) { setError('Enter a valid 10-digit mobile number.'); return }
     if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
+    if (signup && password !== password2) { setError('The two passwords are different.'); return }
     setBusy(true)
     try {
-      if (mode === 'signup') await signUp(phone, password)
+      if (signup) await signUp(phone, password, name)
       else await logIn(phone, password)
     } catch (err) {
       setError(walletError(err))
@@ -58,43 +64,88 @@ function AuthForm({ reason }) {
   }
 
   return (
-    <form onSubmit={submit} style={section}>
-      {reason && <p style={{ margin: '0 0 12px', color: C.text2, fontSize: '13px', lineHeight: 1.5 }}>{reason}</p>}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
-        {[['login', 'Log in'], ['signup', 'Create account']].map(([m, t]) => (
-          <button key={m} type="button" onClick={() => { setMode(m); setError('') }}
-            style={{ ...btn, flex: 1, height: '36px', fontSize: '13px', background: mode === m ? C.border : 'none', color: mode === m ? C.text : C.text3 }}>
-            {t}
-          </button>
-        ))}
+    <div className="auth-screen">
+      <div className="auth-top">
+        <button type="button" className="icon-btn admin-head-btn" onClick={onClose} aria-label="Close"><X size={19} /></button>
+        <div className="auth-brand">Ryuk <span>Creates</span></div>
+        <h1 className="auth-title">{signup ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="auth-lead">{signup ? 'Save your wallet and use Auto Collage on any phone.' : 'Log in with your mobile number and password.'}</p>
       </div>
 
-      <label style={label} htmlFor="w-phone">Mobile number</label>
-      <input id="w-phone" style={{ ...input, marginBottom: '12px' }} inputMode="numeric" autoComplete="tel"
-        placeholder="10-digit number" value={phone} onChange={e => setPhone(e.target.value)} />
+      <form className="auth-card" onSubmit={submit} noValidate>
+        {reason && <div className="note" style={{ marginBottom: 14 }}>{reason}</div>}
+        <div className="seg" role="tablist" style={{ marginBottom: 16 }}>
+          {[['login', 'Log in'], ['signup', 'Create account']].map(([m, t]) => (
+            <button key={m} type="button" role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''}
+              onClick={() => { setMode(m); setError('') }}>{t}</button>
+          ))}
+        </div>
 
-      <label style={label} htmlFor="w-pass">Password</label>
-      <input id="w-pass" style={{ ...input, marginBottom: mode === 'signup' ? '12px' : 0 }} type="password"
-        autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-        placeholder="At least 6 characters" value={password} onChange={e => setPassword(e.target.value)} />
+        {signup && (
+          <>
+            <label className="label" htmlFor="a-name" style={{ marginTop: 0 }}>Your name</label>
+            <input id="a-name" className="field" autoComplete="name" placeholder="e.g. Rahul Sharma" maxLength={40}
+              value={name} onChange={e => setName(e.target.value)} />
+          </>
+        )}
 
-      {mode === 'signup' && (
-        <>
-          <label style={label} htmlFor="w-pass2">Password again</label>
-          <input id="w-pass2" style={input} type="password" autoComplete="new-password"
-            value={password2} onChange={e => setPassword2(e.target.value)} />
-        </>
-      )}
+        <label className="label" htmlFor="a-phone" style={signup ? undefined : { marginTop: 0 }}>Mobile number</label>
+        <div className="auth-phone">
+          <span>+91</span>
+          <input id="a-phone" className="field" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit number" maxLength={14}
+            value={phone} onChange={e => setPhone(e.target.value.replace(/[^\d +]/g, ''))} />
+        </div>
 
-      {error && <p style={errorText}>{error}</p>}
-      <button type="submit" disabled={busy} style={{ ...btnPrimary, width: '100%', marginTop: '14px', opacity: busy ? 0.6 : 1 }}>
-        {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'}
-      </button>
-      {mode === 'login' && (
-        <p style={{ margin: '10px 0 0', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>
-          Forgot your password? Contact the developer from the ☰ menu.
+        <label className="label" htmlFor="a-pass">Password</label>
+        <div className="auth-pass">
+          <input id="a-pass" className="field" type={show ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'}
+            placeholder="At least 6 characters" value={password} onChange={e => setPassword(e.target.value)} />
+          <button type="button" className="auth-eye" onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}>
+            {show ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+
+        {signup && (
+          <>
+            <label className="label" htmlFor="a-pass2">Password again</label>
+            <input id="a-pass2" className="field" type={show ? 'text' : 'password'} autoComplete="new-password"
+              value={password2} onChange={e => setPassword2(e.target.value)} />
+          </>
+        )}
+
+        {error && <div className="note err" role="alert" style={{ marginTop: 14 }}>{error}</div>}
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy} style={{ marginTop: 18 }}>
+          {busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'}
+        </button>
+        <p className="small muted" style={{ marginTop: 14, textAlign: 'center' }}>
+          {signup
+            ? <>Already have an account? <button type="button" className="auth-link" onClick={() => { setMode('login'); setError('') }}>Log in</button></>
+            : <>New here? <button type="button" className="auth-link" onClick={() => { setMode('signup'); setError('') }}>Create an account</button></>}
         </p>
-      )}
+        {!signup && <p className="tiny muted" style={{ marginTop: 6, textAlign: 'center' }}>Forgot your password? Contact the developer from the ☰ menu.</p>}
+      </form>
+    </div>
+  )
+}
+
+// Accounts made before names were asked for: ask once
+function NameNudge() {
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const save = async e => {
+    e.preventDefault(); setError(''); setBusy(true)
+    try { await setMyName(name) } catch (err) { setError(err?.message === 'Enter your name.' ? err.message : walletError(err)) }
+    setBusy(false)
+  }
+  return (
+    <form onSubmit={save} style={section}>
+      <p style={{ margin: '0 0 8px', color: C.text, fontSize: '13px', fontWeight: 700 }}>Add your name to your account</p>
+      <div style={{ display: 'flex', gap: '8px' }}>
+        <input className="field" style={{ flex: 1, minWidth: 0 }} autoComplete="name" placeholder="Your name" maxLength={40} value={name} onChange={e => setName(e.target.value)} aria-label="Your name" />
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? '…' : 'Save'}</button>
+      </div>
+      {error && <p style={errorText}>{error}</p>}
     </form>
   )
 }
@@ -336,6 +387,8 @@ export default function WalletPanel({ onClose, reason }) {
     if (w.user) { loadHistory(); refreshWallet().catch(() => {}) } else setHistory(null)
   }, [w.user, loadHistory])
 
+  if (walletEnabled && w.ready && !w.user) return <AuthScreen reason={reason} onClose={onClose} />
+
   return (
     <div
       style={{ position: 'fixed', inset: 0, zIndex: 350, background: 'rgba(14,18,32,0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
@@ -358,10 +411,11 @@ export default function WalletPanel({ onClose, reason }) {
 
           {walletEnabled && !w.ready && <p style={{ color: C.text3, fontSize: '13px' }}>Loading…</p>}
 
-          {walletEnabled && w.ready && !w.user && <AuthForm reason={reason} />}
+          
 
           {walletEnabled && w.ready && w.user && (
             <>
+              {!w.user.user_metadata?.name && <NameNudge />}
               <div style={{ ...section, display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{ flex: 1 }}>
                   <p style={{ margin: 0, color: C.text3, fontSize: '12px' }}>Balance · {w.phone} · code {walletCode(w.user)}</p>

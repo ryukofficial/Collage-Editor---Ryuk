@@ -146,12 +146,16 @@ export function walletError(err) {
 }
 
 // ── Accounts ─────────────────────────────────────────────────────────────────
-export async function signUp(phone, password) {
+export const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40)
+export const validName = n => cleanName(n).length >= 2
+
+export async function signUp(phone, password, name) {
+  if (!validName(name)) throw new Error('Enter your name.')
   if (!validPhone(phone)) throw new Error('Enter a valid 10-digit mobile number.')
   const sb = await client()
   const { data, error } = await sb.auth.signUp({
     email: phoneToEmail(phone), password,
-    options: { data: { phone: cleanPhone(phone) } },
+    options: { data: { phone: cleanPhone(phone), name: cleanName(name) } },
   })
   if (error) throw error
   if (!data.session) {
@@ -304,3 +308,12 @@ export const adminRecentAdjustments = async () => (await rpc('admin_recent_adjus
 export const adminSaveTiers = tiers => api('admin-save-tiers', { json: { tiers } })
 export const adminUsers = () => api('admin-users', { json: {} })
 export const adminUser = id => api('admin-users', { json: { id } })
+
+// For accounts made before names were asked for
+export async function setMyName(name) {
+  if (!validName(name)) throw new Error('Enter your name.')
+  const sb = await client()
+  const { data, error } = await sb.auth.updateUser({ data: { name: cleanName(name) } })
+  if (error) throw error
+  setState({ user: data.user })
+}

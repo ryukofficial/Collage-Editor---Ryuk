@@ -322,8 +322,26 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .user-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; border-top: 1px solid var(--line); }
 .user-row:first-child { border-top: none; }
 .user-row:hover { background: var(--surface-2); }
-.user-avatar { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
+.user-avatar { font-weight: 800; font-size: 15px; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
 .user-phone { display: block; font-weight: 700; font-size: 14.5px; }
 .user-meta { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
 .user-bal { font-weight: 700; font-size: 14px; color: var(--text-3); white-space: nowrap; }
 .user-bal.pos { color: var(--text); }
+
+/* ── log in / create account ──────────────────────────────────────────────── */
+.auth-screen { position: fixed; inset: 0; z-index: 360; background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; animation: fade .15s; }
+.auth-top { background: var(--navy); color: #fff; padding: 14px 20px 64px; position: relative; }
+.auth-brand { font: 700 18px var(--font-display); margin-top: 18px; }
+.auth-brand span { color: #7fa6ff; }
+.auth-title { font: 700 28px/1.15 var(--font-display); letter-spacing: -0.02em; margin-top: 18px; }
+.auth-lead { color: #aab3c5; font-size: 14px; margin-top: 6px; }
+.auth-card { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow); margin: -44px 16px 24px; padding: 20px 18px 22px;
+  width: calc(100% - 32px); max-width: 440px; align-self: center; position: relative; }
+.auth-phone { display: flex; align-items: center; gap: 8px; }
+.auth-phone span { height: 46px; padding: 0 12px; display: grid; place-items: center; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); font-weight: 700; color: var(--text-2); }
+.auth-phone .field { flex: 1; min-width: 0; }
+.auth-pass { position: relative; }
+.auth-pass .field { padding-right: 48px; }
+.auth-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; color: var(--text-3); border-radius: 10px; }
+.auth-link { color: var(--accent); font-weight: 700; padding: 4px 2px; }
+@media (min-width: 760px) { .auth-top { padding-left: calc(50% - 220px); padding-right: calc(50% - 220px); } }

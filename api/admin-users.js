@@ -67,6 +67,7 @@ function summary(u, wallet) {
   return {
     id: u.id,
     phone: phoneOf(u),
+    name: String(u.user_metadata?.name || '').slice(0, 40),
     email: u.email || '',
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at || null,

@@ -47,7 +47,7 @@ export default function UsersPanel({ onClose }) {
       if (f === 'balance' && !(u.balance > 0)) return false
       if (f === 'new' && Date.parse(u.created_at) < today - 6 * DAY) return false
       if (f === 'active' && !(u.last_sign_in_at && Date.parse(u.last_sign_in_at) >= today)) return false
-      if (q && !(digits ? u.phone.includes(digits) : u.email.toLowerCase().includes(q.toLowerCase()))) return false
+      if (q && !(digits ? u.phone.includes(digits) : (u.name || '').toLowerCase().includes(q.trim().toLowerCase()))) return false
       return true
     })
   }, [data, q, f])
@@ -81,7 +81,7 @@ export default function UsersPanel({ onClose }) {
 
             <label className="search" style={{ marginTop: 14, display: 'block' }}>
               <Search size={17} />
-              <input className="field" inputMode="tel" placeholder="Search phone number" value={q} onChange={e => setQ(e.target.value)} aria-label="Search phone number" />
+              <input className="field" placeholder="Search name or phone" value={q} onChange={e => setQ(e.target.value)} aria-label="Search name or phone" />
             </label>
             <div className="tabs" style={{ margin: '10px 0 12px' }}>
               {FILTERS.map(([k, l]) => <button key={k} className={`chip${f === k ? ' on' : ''}`} onClick={() => setF(k)}>{l}</button>)}
@@ -91,10 +91,10 @@ export default function UsersPanel({ onClose }) {
             <div className="card user-list">
               {list.slice(0, 300).map(u => (
                 <button key={u.id} className="user-row" onClick={() => setOpen(u)}>
-                  <span className="user-avatar"><Phone size={15} /></span>
+                  <span className="user-avatar">{u.name ? u.name[0].toUpperCase() : <Phone size={15} />}</span>
                   <span className="grow">
-                    <span className="user-phone">{u.phone ? `+91 ${u.phone}` : u.email}</span>
-                    <span className="user-meta">Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</span>
+                    <span className="user-phone">{u.name || (u.phone ? `+91 ${u.phone}` : u.email)}</span>
+                    <span className="user-meta">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</span>
                   </span>
                   {u.banned && <span className="badge" style={{ background: '#ffe1e1', color: '#a3242a' }}>blocked</span>}
                   <span className={`user-bal${u.balance > 0 ? ' pos' : ''}`}>{u.balance == null ? '—' : rupees(u.balance)}</span>
@@ -153,8 +153,8 @@ function UserDetail({ base, onClose, onChanged }) {
       <header className="admin-head">
         <button className="icon-btn admin-head-btn" onClick={onClose} aria-label="Back"><ArrowLeft size={19} /></button>
         <div className="grow">
-          <div className="admin-title">{u.phone ? `+91 ${u.phone}` : u.email}</div>
-          <div className="admin-sub">Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</div>
+          <div className="admin-title">{u.name || (u.phone ? `+91 ${u.phone}` : u.email)}</div>
+          <div className="admin-sub">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</div>
         </div>
       </header>
       <div className="admin-body">
