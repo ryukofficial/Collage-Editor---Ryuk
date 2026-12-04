@@ -25,7 +25,7 @@ for (const hero of HEROES) {
   for (const skin of hero.skins || []) {
     ALL_SKINS.push({
       id: skinId(hero.id, skin.name), heroId: hero.id, heroName: hero.name,
-      skinName: skin.name, tier: skin.tier || '', hay: norm(`${hero.name} ${skin.name}`),
+      skinName: skin.name, tier: skin.tier || '', file: skin.file || '', hay: norm(`${hero.name} ${skin.name}`),
     })
   }
 }
@@ -45,10 +45,42 @@ export function loadSkinIndex() {
     indexPromise = fetch('/skin-index.json', { cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : null))
       .catch(() => null)
-      .then(data => { index = data?.index || {}; return index })
+      .then(async data => {
+        index = data?.index || {}
+        // skins added after the last build: look for their pictures now
+        // (waits at most ~4 s, the rest keep loading in the background)
+        const missing = ALL_SKINS.filter(s => !index[s.id])
+        if (missing.length && missing.length < 150) {
+          const all = Promise.all(missing.map(s => probe(s).catch(() => null)))
+          await Promise.race([all, new Promise(r => setTimeout(r, 4000))])
+        }
+        return index
+      })
   }
   return indexPromise
 }
+
+// the picture file names a skin may have, in the order they're tried
+function candidates(s) {
+  const names = []
+  if (s.file) names.push(s.file)
+  names.push(`${s.heroName} ${s.skinName}`)
+  return names.flatMap(n => ['jpg', 'png', 'webp'].map(ext => `${n}.${ext}`))
+}
+async function probe(s) {
+  for (const repo of ASSET_REPOS) {
+    for (const file of candidates(s)) {
+      const url = cdnUrl(repo, file)
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 8000)
+      try {
+        const r = await fetch(url, { method: 'HEAD', signal: ctrl.signal })
+        if (r.ok) { index[s.id] = `${repo}/${file}`; return { url, file } }
+      } catch { /* offline: try the next */ } finally { clearTimeout(t) }
+    }
+  }
+  return null
+}
+
 export const skinIndexReady = () => !!index
 
 // "ryukofficial/mlbb-assets/Aamon Soul Reaver.jpg" → { url, file }
@@ -70,18 +102,7 @@ export async function findSkinPicture(id) {
   const known = skinPicture(id)
   if (known) return known
   const s = SKIN_BY_ID.get(id)
-  if (!s) return null
-  for (const repo of ASSET_REPOS) {
-    for (const ext of ['jpg', 'png', 'webp']) {
-      const file = `${s.heroName} ${s.skinName}.${ext}`
-      const url = cdnUrl(repo, file)
-      try {
-        const r = await fetch(url, { method: 'HEAD' })
-        if (r.ok) { index[id] = `${repo}/${file}`; return { url, file } }
-      } catch { /* offline: try the next */ }
-    }
-  }
-  return null
+  return s ? probe(s) : null
 }
 
 // Library file name of a picture URL (the Ryuk effect uses it to find the logo).

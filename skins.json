@@ -1243,7 +1243,8 @@
     "skins": [
       {
         "name": "Holy Priest",
-        "tier": ""
+        "tier": "",
+        "file": "Holy Priest"
       },
       {
         "name": "White Crane",
@@ -1971,6 +1972,7 @@
       },
       {
         "name": "V.E.N.O.M Octopus",
+        "file": "Harley V.Ε.Ν.Ο.Μ. Octopus",
         "tier": "Deluxe"
       },
       {
@@ -2634,10 +2636,6 @@
       {
         "name": "First Order Jet Trooper",
         "tier": "Grand"
-      },
-      {
-        "name": "High Seas Cadet",
-        "tier": "Exceptional"
       },
       {
         "name": "Starbound Sentry",
@@ -4701,11 +4699,6 @@
       {
         "name": "Empyrean Paladin",
         "tier": "Exquisite"
-      },
-      {
-        "name": "1000083608",
-        "tier": "",
-        "series": "Create"
       },
       {
         "name": "Ascendant of Flame",

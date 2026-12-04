@@ -21,7 +21,9 @@ const HERO_ALIASES = {
 function fit(fileSlug, heroId, skinName) {
   const joined = fileSlug.replace(/ /g, '')
   const aliases = HERO_ALIASES[heroId] || [heroId]
-  if (!aliases.some(a => fileSlug.includes(a) || joined.includes(a))) return 0
+  // the hero's name must be a whole word ("priestess" is not Estes)
+  const words = ` ${fileSlug} `
+  if (!aliases.some(a => words.includes(` ${a} `) || joined.startsWith(a.replace(/ /g, '')))) return 0
   const kw = slug(skinName).split(' ').filter(w => w.length >= 3)
   if (!kw.length) return 1
   return kw.filter(k => fileSlug.includes(k)).length / kw.length
