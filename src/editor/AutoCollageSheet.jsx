@@ -278,8 +278,8 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
           </div>
           <div className="scan-status">
             <div className="row" style={{ alignItems: 'baseline' }}>
-              <div className="h2 grow">{phase === 'adding' ? 'Adding skins…' : (prog.message || 'Starting…')}</div>
-              <span className="h3" style={{ color: 'var(--accent)' }}>{prog.percent || 0}%</span>
+              <div className="h3 grow" style={{ fontSize: 15 }}>{phase === 'adding' ? 'Adding skins…' : (prog.message || 'Starting…')}</div>
+              <span className="small" style={{ color: 'var(--accent)', fontWeight: 700 }}>{prog.percent || 0}%</span>
             </div>
             <Progress value={(prog.percent || 0) / 100} />
             <StayNote />

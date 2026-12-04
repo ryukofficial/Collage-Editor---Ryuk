@@ -64,7 +64,7 @@ export function Progress({ value }) {
 
 // "Please don't leave the website" while something important runs; the
 // browser also asks before closing or reloading the page.
-export function StayNote({ active = true, text = "Please don't leave the website until this finishes." }) {
+export function StayNote({ active = true, text = "Please don't leave the website until this finishes" }) {
   useEffect(() => {
     if (!active) return
     const warn = e => { e.preventDefault(); e.returnValue = '' }
@@ -72,5 +72,10 @@ export function StayNote({ active = true, text = "Please don't leave the website
     return () => window.removeEventListener('beforeunload', warn)
   }, [active])
   if (!active) return null
-  return <div className="note warn stay-note" role="status">⚠️ {text}</div>
+  return (
+    <div className="stay-note" role="status">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <span>{text}</span>
+    </div>
+  )
 }

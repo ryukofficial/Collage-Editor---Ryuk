@@ -157,7 +157,7 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
   ]
 
   return (
-    <Sheet title={phase === 'done' ? 'Exported' : 'Export'} subtitle={`${items.length} skins${banner ? ' + profile banner' : ''}`} onClose={close}
+    <Sheet title={phase === 'done' ? 'Exported' : 'Export'} subtitle={`${items.length} skin${items.length === 1 ? '' : 's'}${banner ? ' + profile banner' : ''}`} onClose={close}
       footer={
         phase === 'options' ? (
           <button className="btn btn-primary btn-lg btn-block" onClick={start} disabled={!items.length}>
@@ -183,38 +183,39 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
       {error && <div className="note err" style={{ marginBottom: 12 }}>{error}</div>}
 
       {phase === 'options' && (
-        <div className="col" style={{ gap: 10 }}>
-          {options.map(o => (
-            <button key={o.k} className={`option ${look === o.k ? 'on' : ''}`} onClick={() => choose(o.k)}>
-              <span className="li-icon" style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: o.k === 'free' ? 'var(--surface-2)' : 'var(--grad-soft)', color: o.k === 'free' ? 'var(--text-2)' : '#e2c79a' }}>{o.icon}</span>
-              <span className="grow"><span className="h3">{o.title}</span><br /><span className="small muted">{o.sub}</span></span>
-              {o.price && <span className="price">{o.price}</span>}
-              <span className="radio" />
-            </button>
-          ))}
+        <div className="col" style={{ gap: 12 }}>
+          <div className="ex-tabs" role="tablist" aria-label="Export type">
+            {options.map(o => (
+              <button key={o.k} role="tab" aria-selected={look === o.k} className={`ex-tab ${look === o.k ? 'on' : ''}`} onClick={() => choose(o.k)}>
+                <span className="ex-tab-t">{o.title}</span>
+                {o.price && <span className="ex-tab-p">{o.price}</span>}
+              </button>
+            ))}
+          </div>
+          <div className="ex-desc small muted">{options.find(o => o.k === look)?.sub}</div>
 
           {paid && (
-            <button className="option" onClick={toggleHd} disabled={hdOk === false} style={{ opacity: hdOk === false ? 0.6 : 1 }}>
-              <span className="li-icon" style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--surface-2)', color: 'var(--amber)' }}><Zap size={20} /></span>
-              <span className="grow"><span className="h3">HD ×2 enhance</span><br />
-                <span className="small muted">{hdOk === false ? 'Needs Chrome with WebGPU on a newer phone or computer' : hdK < 1.1 ? 'Already as big as phones can open' : 'Free · done on your phone · keep this page open'}</span></span>
+            <button className="ex-row" onClick={toggleHd} disabled={hdOk === false} style={{ opacity: hdOk === false ? 0.6 : 1 }}>
+              <Zap size={16} color="var(--amber)" />
+              <span className="grow">
+                <span className="ex-row-t">HD ×2 enhance</span>
+                <span className="ex-row-s">{hdOk === false ? 'Needs Chrome with WebGPU' : hdK < 1.1 ? 'Already at the largest size' : 'Free · runs on your phone'}</span>
+              </span>
               <span className={`switch ${willHd ? 'on' : ''}`} />
             </button>
           )}
 
-          <div className="note" style={{ marginTop: 4 }}>
-            <div className="row" style={{ gap: 8 }}><Check size={16} color="var(--green)" /> <b>{outSize}</b></div>
-            <div className="small muted" style={{ marginTop: 4 }}>
-              Every skin at {Math.round(willHd ? plan.cell * hdK : plan.cell)} px — no quality is lost{paid ? '' : ', nothing is shrunk'}. Large collages take a little longer; keep this page open.
-            </div>
+          <div className="ex-info">
+            <Check size={14} color="var(--green)" />
+            <span><b>{outSize}</b> · {Math.round(willHd ? plan.cell * hdK : plan.cell)} px per skin, full quality</span>
           </div>
-          {paid && walletEnabled && wallet.user && <div className="tiny muted" style={{ textAlign: 'center' }}>Wallet balance ₹{wallet.balance ?? '…'} · you pay only when the picture is ready</div>}
+          {paid && walletEnabled && wallet.user && <div className="tiny muted" style={{ textAlign: 'center' }}>Balance ₹{wallet.balance ?? '…'} · charged only when the picture is ready</div>}
         </div>
       )}
 
       {phase === 'working' && (
         <div style={{ padding: '18px 2px' }}>
-          <div className="h3" style={{ marginBottom: 10 }}>{prog.label || 'Working…'}</div>
+          <div className="h3" style={{ marginBottom: 10, fontSize: 15 }}>{prog.label || 'Working…'}</div>
           <Progress value={prog.p} />
           <div className="small muted" style={{ marginTop: 8 }}>{Math.round(prog.p * 100)}%</div>
           {willHd && hdInfo && (
@@ -227,8 +228,8 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
       )}
 
       {phase === 'pay' && (
-        <div className="center-fill" style={{ minHeight: 160 }}>
-          <div><Check size={34} color="var(--green)" /><div className="h3" style={{ marginTop: 8 }}>Your picture is ready</div>
+        <div className="center-fill" style={{ minHeight: 120 }}>
+          <div><Check size={26} color="var(--green)" /><div className="h3" style={{ marginTop: 6, fontSize: 16 }}>Your picture is ready</div>
             <div className="small muted">{result && fmtMP(result.width, result.height)}</div>
             <StayNote active={!error} /></div>
         </div>
