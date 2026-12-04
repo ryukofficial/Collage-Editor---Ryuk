@@ -74,10 +74,10 @@ export default function PickerSheet({ onClose, startTab = 'heroes' }) {
     const k = q.trim().toLowerCase()
     return k ? HEROES.filter(h => h.name.toLowerCase().includes(k)) : HEROES
   }, [q])
-  const heroSkins = useMemo(() => hero ? (hero.skins || []).map(sk => ALL_SKINS.find(s => s.id === skinId(hero.id, sk.name))).filter(Boolean) : [], [hero])
-  const groups = useMemo(() => (tab === 'tiers' ? tierGroups(tier) : []), [tab, tier])
+  const heroSkins = useMemo(() => hero ? (hero.skins || []).map(sk => ALL_SKINS.find(s => s.id === skinId(hero.id, sk.name))).filter(Boolean) : [], [hero, ready])
+  const groups = useMemo(() => (tab === 'tiers' ? tierGroups(tier) : []), [tab, tier, ready])
   const tierCounts = useMemo(() => (tab === 'tiers' ? Object.fromEntries(TIERS.map(t => [t, tierGroups(t).reduce((n, [, l]) => n + l.length, 0)])) : {}), [tab])
-  const found = useMemo(() => (tab === 'search' ? searchSkins(q, 120) : []), [tab, q])
+  const found = useMemo(() => (tab === 'search' ? searchSkins(q, 120) : []), [tab, q, ready])
 
   const add = async () => {
     if (!picked.size) return

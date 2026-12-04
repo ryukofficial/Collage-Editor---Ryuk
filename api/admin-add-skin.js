@@ -13,8 +13,9 @@
 //   (no action, old form: { password, heroName, skinName, tier, series, image }
 //    = 'image' + 'add' for one skin.)
 //
-// Changing skins.json on GitHub makes Vercel rebuild the site, so changes show up
-// about a minute later.
+// Changing only skins.json does NOT rebuild the site (scripts/ignore-build.sh): the
+// website reads the latest skins.json from GitHub by itself, so changes show up
+// within about 5 minutes (GitHub caches the file that long).
 //
 // The password is the ADD_SKIN_PASSWORD environment variable in Vercel (Secret).
 // Without it (or shorter than 8 characters) the add-skin tools stay switched off.

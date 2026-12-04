@@ -84,5 +84,6 @@
       "source": "/admin",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "ignoreCommand": "bash scripts/ignore-build.sh"
 }

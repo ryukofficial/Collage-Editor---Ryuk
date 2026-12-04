@@ -308,6 +308,17 @@ for (const hero of skinsData) for (const skin of hero.skins || []) {
 // Every series name, for the "Add new skin" form
 export const SERIES_NAMES = [...new Set([...Object.values(SERIES_MAP_RAW), ...SKIN_SERIES.values()].filter(Boolean))].sort((a, b) => a.localeCompare(b))
 
+// A skin added or changed from the website after this version was built
+// (see loadLiveCatalog in skins.js): its series and tier count straight away.
+export function applyLiveSkin(heroId, skin) {
+  const key = `${heroId}__${skin.name}`
+  if (Object.prototype.hasOwnProperty.call(skin, 'series')) {
+    SKIN_SERIES.set(key, skin.series || '')
+    if (skin.series && !SERIES_NAMES.includes(skin.series)) { SERIES_NAMES.push(skin.series); SERIES_NAMES.sort((a, b) => a.localeCompare(b)) }
+  }
+  _baseTier.set(key, skin.tier || '')
+}
+
 export function getSeries(heroId, skinName) {
   const key = `${heroId}__${skinName}`
   if (SKIN_SERIES.has(key)) return SKIN_SERIES.get(key) || null

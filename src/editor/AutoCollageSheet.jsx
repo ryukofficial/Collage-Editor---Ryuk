@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImagePlus, X, ScanSearch, Check, Search, Copy, ChevronDown, ChevronRight, ZoomIn, Plus } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Sheet, Spinner, Progress, StayNote } from '../ui/Sheet.jsx'
-import { HEROES, skinPicture, loadSkinIndex, searchSkins } from '../lib/skins.js'
+import { HEROES, skinPicture, loadSkinIndex, searchSkins, catalogVersion } from '../lib/skins.js'
 import { buildVocabulary, sortByPosition } from '../scan/match.js'
 import { sortForCollage } from '../lib/skinSeries.js'
 import { skinsToItems } from '../lib/add.js'
@@ -13,7 +13,8 @@ import { useWallet, walletEnabled, walletError, refreshWallet, chargeAutoCollage
 
 const MAX_SHOTS = 40
 let vocab = null
-const getVocab = () => (vocab ||= buildVocabulary(HEROES))
+let vocabAt = -1
+const getVocab = () => { if (!vocab || vocabAt !== catalogVersion) { vocab = buildVocabulary(HEROES); vocabAt = catalogVersion } return vocab }
 
 function Tile({ c, on, tone, onToggle }) {
   const pic = skinPicture(c.key)
