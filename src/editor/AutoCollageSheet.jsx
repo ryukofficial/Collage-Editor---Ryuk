@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImagePlus, X, ScanSearch, Check, Search, Copy, ChevronDown, ChevronRight, ZoomIn, Plus, Minus } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Sheet, Spinner, Progress, StayNote } from '../ui/Sheet.jsx'
-import AutoCollageHowTo from './AutoCollageHowTo.jsx'
 import { HEROES, skinPicture, loadSkinIndex, searchSkins, catalogVersion } from '../lib/skins.js'
 import { buildVocabulary, sortByPosition } from '../scan/match.js'
 import { sortForCollage } from '../lib/skinSeries.js'
@@ -241,12 +240,11 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
       {phase === 'pick' && (
         <>
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={e => { addFiles(e.target.files); e.target.value = '' }} />
-          <AutoCollageHowTo open={!shots.length} />
           {!shots.length ? (
             <button className="card" onClick={() => input.current.click()} style={{ width: '100%', padding: '36px 20px', textAlign: 'center', borderStyle: 'dashed', borderColor: 'rgba(47,107,255,.4)', background: 'var(--accent-soft)' }}>
               <ImagePlus size={36} color="var(--accent)" />
               <div className="h2" style={{ marginTop: 10 }}>Choose screenshots</div>
-              <div className="small muted" style={{ marginTop: 6, lineHeight: 1.5 }}>Pick all your Collection screenshots at once.</div>
+              <div className="small muted" style={{ marginTop: 6, lineHeight: 1.5 }}>Open your Collection / skins page in MLBB, take screenshots<br />where the skin names are visible, then pick them here.</div>
               {walletEnabled && (
                 <div className="small muted" style={{ marginTop: 14, lineHeight: 1.5, textAlign: 'center' }}>
                   <span className="badge pink">₹10 up to 200 skins · +₹5 per 100 more · max ₹40</span><br />
