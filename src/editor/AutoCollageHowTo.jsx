@@ -8,14 +8,14 @@ const STEPS = [
   { img: '/howto/step2.webp', t: 'Skins → Owned · full rows', d: <>Open <b>Skins</b>, turn on <b>Owned</b>, then screenshot <b>full rows</b> with the skin names visible. Scroll and repeat until the end. Overlap is fine.</> },
 ]
 
-export default function AutoCollageHowTo({ open: initial = true }) {
+export default function AutoCollageHowTo({ open: initial = true, sub = 'Capture your Owned skins like this, then pick the screenshots below.' }) {
   const [open, setOpen] = useState(initial)
   return (
     <section className="howto">
       <button className="howto-head" onClick={() => setOpen(o => !o)} aria-expanded={open}>
         <span>
           <span className="howto-title">How to take screenshots</span>
-          {open && <span className="howto-sub">Capture your Owned skins like this, then pick the screenshots below.</span>}
+          {open && <span className="howto-sub">{sub}</span>}
         </span>
         <ChevronDown size={18} style={{ flex: 'none', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
       </button>

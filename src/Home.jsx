@@ -1,6 +1,7 @@
 // Home: start a collage in one tap.
 import { RYUK_GAMES_URL, useRyukGames } from './lib/ryukGames.js'
 import StoreBanners from './components/StoreBanners.jsx'
+import AutoCollageHowTo from './editor/AutoCollageHowTo.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Gem, CalendarCheck, Crown, Globe } from 'lucide-react'
 const DEAL_ICONS = { gem: Gem, calendar: CalendarCheck, crown: Crown, globe: Globe }
@@ -64,6 +65,8 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               <span className="hero-cta"><Upload size={18} /> Upload screenshots</span>
             </div>
           </button>
+
+          <div style={{ marginTop: 14 }}><AutoCollageHowTo open sub="Capture your Owned skins like this, then tap Upload screenshots above." /></div>
 
           <div className="tile-grid">
             {tiles.map(t => (
