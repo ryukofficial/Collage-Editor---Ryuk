@@ -1,7 +1,7 @@
 // Auto Collage: screenshots of your MLBB collection → every skin found → collage.
 // Reading happens on the phone (fast, works on weak internet after the first use).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ImagePlus, X, ScanSearch, Check, Search, Copy, ChevronDown, ChevronRight, ZoomIn, Plus } from 'lucide-react'
+import { ImagePlus, X, ScanSearch, Check, Search, Copy, ChevronDown, ChevronRight, ZoomIn, Plus, Minus } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Sheet, Spinner, Progress, StayNote } from '../ui/Sheet.jsx'
 import AutoCollageHowTo from './AutoCollageHowTo.jsx'
@@ -16,6 +16,9 @@ const MAX_SHOTS = 40
 let vocab = null
 let vocabAt = -1
 const getVocab = () => { if (!vocab || vocabAt !== catalogVersion) { vocab = buildVocabulary(HEROES); vocabAt = catalogVersion } return vocab }
+
+const loadAutoCols = () => { try { const v = +localStorage.getItem('autoCols'); if (v >= 3 && v <= 10) return v } catch { /* */ } return window.innerWidth >= 900 ? 9 : window.innerWidth >= 600 ? 7 : 5 }
+const gridOf = cols => ({ className: `skin-grid${cols >= 6 ? ' compact' : ''}`, style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } })
 
 function Tile({ c, on, tone, onToggle }) {
   const pic = skinPicture(c.key)
@@ -74,6 +77,8 @@ function ShotViewer({ shot, url, picked, toggle, onClose, onCloser, busy }) {
 }
 
 export default function AutoCollageSheet({ onClose, onOpenWallet }) {
+  const [cols, setCols] = useState(loadAutoCols)
+  const stepCols = d => setCols(c => { const v = Math.min(10, Math.max(3, c + d)); try { localStorage.setItem('autoCols', String(v)) } catch { /* */ } return v })
   const wallet = useWallet()
   const [shots, setShots] = useState([])                 // File[]
   const [urls, setUrls] = useState([])
@@ -302,9 +307,14 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
           <section style={{ marginBottom: 20 }}>
             <div className="row" style={{ marginBottom: 10 }}>
               <span className="h3 grow" style={{ color: 'var(--green)' }}>Found · {sure.length}</span>
+              <div className="row" style={{ gap: 2, background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, marginRight: 8 }}>
+                <button className="icon-btn plain" style={{ width: 32, height: 32 }} onClick={() => stepCols(-1)} aria-label="Bigger pictures"><Minus size={15} /></button>
+                <span className="tiny muted" style={{ minWidth: 30, textAlign: 'center' }}>{cols}/row</span>
+                <button className="icon-btn plain" style={{ width: 32, height: 32 }} onClick={() => stepCols(1)} aria-label="More per row"><Plus size={15} /></button>
+              </div>
               {sure.length > 0 && <button className="chip" onClick={() => setPicked(p => { const all = sure.every(c => p.has(c.key)); const n = new Set(p); sure.forEach(c => (all ? n.delete(c.key) : n.add(c.key))); return n })}>Select all</button>}
             </div>
-            {sure.length ? <div className="skin-grid">{sure.map(c => <Tile key={c.key} c={c} on={picked.has(c.key)} onToggle={toggle} />)}</div>
+            {sure.length ? <div {...gridOf(cols)}>{sure.map(c => <Tile key={c.key} c={c} on={picked.has(c.key)} onToggle={toggle} />)}</div>
               : <p className="small muted">No skin names were recognised for sure.</p>}
           </section>
 
@@ -315,7 +325,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
                 <span className="h3 grow" style={{ color: 'var(--amber)', textAlign: 'left' }}>Maybe · {maybe.length}</span>
                 <span className="tiny muted">tap the ones you own</span>
               </button>
-              {open.maybe && <div className="skin-grid">{maybe.map(c => <Tile key={c.key} c={c} tone="maybe" on={picked.has(c.key)} onToggle={toggle} />)}</div>}
+              {open.maybe && <div {...gridOf(cols)}>{maybe.map(c => <Tile key={c.key} c={c} tone="maybe" on={picked.has(c.key)} onToggle={toggle} />)}</div>}
             </section>
           )}
 
@@ -323,7 +333,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
             <section key={s.name} style={{ marginBottom: 20 }}>
               <div className="h3" style={{ marginBottom: 4 }}>"{s.name}" — which hero?</div>
               <div className="small muted" style={{ marginBottom: 10 }}>Several heroes have a skin with this name.</div>
-              <div className="skin-grid">{s.options.map(o => <Tile key={o.key} c={o} on={picked.has(o.key)} onToggle={toggle} />)}</div>
+              <div {...gridOf(cols)}>{s.options.map(o => <Tile key={o.key} c={o} on={picked.has(o.key)} onToggle={toggle} />)}</div>
             </section>
           ))}
 
@@ -341,7 +351,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
                 ))}
               </div>
             )}
-            {mine.length > 0 && <div className="skin-grid" style={{ marginTop: 12 }}>{mine.map(c => <Tile key={c.key} c={c} on={picked.has(c.key)} onToggle={toggle} />)}</div>}
+            {mine.length > 0 && <div className={gridOf(cols).className} style={{ ...gridOf(cols).style, marginTop: 12 }}>{mine.map(c => <Tile key={c.key} c={c} on={picked.has(c.key)} onToggle={toggle} />)}</div>}
           </section>
 
           <section style={{ marginBottom: 12 }}>
