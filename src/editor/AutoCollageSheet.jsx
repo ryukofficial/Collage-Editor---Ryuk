@@ -10,7 +10,7 @@ import { buildVocabulary, sortByPosition } from '../scan/match.js'
 import { sortForCollage } from '../lib/skinSeries.js'
 import { skinsToItems } from '../lib/add.js'
 import { useCollage } from '../lib/store.js'
-import { useWallet, walletEnabled, walletError, refreshWallet, chargeAutoCollage, AUTO_COLLAGE_PRICE, autoCollagePrice } from '../lib/wallet.js'
+import { useWallet, walletEnabled, walletError, chargeAutoCollage, AUTO_COLLAGE_PRICE, autoCollagePrice } from '../lib/wallet.js'
 
 const MAX_SHOTS = 40
 let vocab = null
@@ -138,12 +138,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
 
   const scan = async () => {
     if (!shots.length) return
-    if (walletEnabled && !paidFor.current) {
-      if (!wallet.user) { onOpenWallet(`Log in to use Auto Collage (from ₹${AUTO_COLLAGE_PRICE}, charged only when you add skins).`); return }
-      let fresh = null
-      try { fresh = await refreshWallet() } catch { fresh = null }
-      if (fresh && fresh.balance < AUTO_COLLAGE_PRICE) { onOpenWallet(`Auto Collage costs from ₹${AUTO_COLLAGE_PRICE}. Add money — your screenshots stay here.`); return }
-    }
+    // scanning is free: login and payment are only asked for when skins are added
     setPhase('scanning'); setError('')
     const c = new AbortController(); ctrl.current = c
     try {
@@ -192,6 +187,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
 
   const add = async () => {
     if (!chosen.length || adding.current) return
+    if (walletEnabled && !wallet.user) { onOpenWallet(`Log in to add these skins (from ₹${AUTO_COLLAGE_PRICE}). Your results stay here.`); return }
     adding.current = true
     setError('')
     setPhase('adding'); setProg({ percent: 0, message: 'Adding skins…' })
@@ -254,7 +250,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
               {walletEnabled && (
                 <div className="small muted" style={{ marginTop: 14, lineHeight: 1.5, textAlign: 'center' }}>
                   <span className="badge pink">₹10 up to 200 skins · +₹5 per 100 more · max ₹40</span><br />
-                  Only charged when skins are added. Scanning again within 30 minutes only costs the difference.
+                  Scanning is free. You only pay when you add the skins to your collage.
                 </div>
               )}
             </button>
