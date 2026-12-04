@@ -3,7 +3,7 @@ import { RYUK_GAMES_URL, useRyukGames } from './lib/ryukGames.js'
 import StoreBanners from './components/StoreBanners.jsx'
 import AutoCollageHowTo from './editor/AutoCollageHowTo.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, CalendarCheck } from 'lucide-react'
+import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight } from 'lucide-react'
 import { useCollage } from './lib/store.js'
 import { makeThumb } from './lib/projects.js'
 import { loadThumb } from './lib/images.js'
@@ -96,7 +96,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             </a>
             {banners.length > 0 && <StoreBanners items={banners} />}
             <a className="rg-weekly" href={weekly?.url || RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">
-              <span className="rg-wic">{weekly?.image ? <img src={weekly.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <CalendarCheck size={20} />}</span>
+              <span className="rg-wic"><img src="/rg/weekly.webp" alt="" loading="lazy" width="240" height="240" /></span>
               <span className="grow"><span className="rg-wt">Weekly Diamond Pass</span><span className="rg-ws">Mobile Legends · Ryuk Games</span></span>
               <span className="rg-wp">{weekly?.price || 'See price'}</span>
               <ChevronRight size={17} className="muted" />
