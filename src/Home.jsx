@@ -82,12 +82,15 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
 
           <section className="rg">
             <a className="rg-card" href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">
-              <img className="rg-gem" src="/rg/diamond.webp" alt="" width="128" height="128" />
-              <img className="rg-gem rg-gem2" src="/rg/diamond.webp" alt="" width="128" height="128" />
-              <span className="rg-brand"><img src="/rg/logo-mark.svg" alt="" width="22" height="22" /> RYUK GAMES</span>
-              <span className="rg-title">MLBB Diamonds<br /><span>in seconds.</span></span>
-              <span className="rg-sub">Instant top-ups for MLBB, Magic Chess and more. Pay by UPI.</span>
-              <span className="rg-btn">Visit Ryuk Games</span>
+              <span className="rg-row">
+                <img className="rg-logo" src="/rg/logo-mark.svg" alt="" width="44" height="44" />
+                <span className="rg-name">
+                  <span className="rg-title">Ryuk Games</span>
+                  <span className="rg-tag">Our top-up store</span>
+                </span>
+              </span>
+              <span className="rg-sub">MLBB Diamonds, Weekly Pass, Magic Chess and more, delivered to your game ID in seconds. Pay by UPI.</span>
+              <span className="rg-btn">Visit Ryuk Games <ChevronRight size={17} /></span>
             </a>
             {banners.length > 0 && <StoreBanners items={banners} />}
             <div className="rg-deals">

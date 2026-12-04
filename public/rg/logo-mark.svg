@@ -5,7 +5,7 @@
       <stop offset="1" stop-color="#B80F33"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="18" fill="url(#rg-bg)"/>
+  <rect width="64" height="64" rx="18" fill="#E8203F"/>
   <!-- R: stem + faceted gem bowl + kick leg -->
   <path d="M17 14h8v36h-8z" fill="#fff"/>
   <path d="M25 14h12l9 9-9 9H25z" fill="#fff"/>
