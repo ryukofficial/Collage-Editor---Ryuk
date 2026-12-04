@@ -157,7 +157,7 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
   ]
 
   return (
-    <Sheet title={phase === 'done' ? 'Exported' : 'Export'} subtitle={`${items.length} skin${items.length === 1 ? '' : 's'}${banner ? ' + profile banner' : ''}`} onClose={close}
+    <Sheet title={phase === 'done' ? 'Exported' : 'Export'} subtitle={`${items.length} skin${items.length === 1 ? '' : 's'}${banner ? ' + banner' : ''}${phase === 'options' ? ` · ${outSize}` : ''}`} onClose={close}
       footer={
         phase === 'options' ? (
           <button className="btn btn-primary btn-lg btn-block" onClick={start} disabled={!items.length}>
@@ -184,31 +184,32 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
 
       {phase === 'options' && (
         <div className="col" style={{ gap: 12 }}>
-          <div className="ex-tabs" role="tablist" aria-label="Export type">
+          <div className="ex-sec">Style</div>
+          <div className="ex-list" role="radiogroup" aria-label="Export style">
             {options.map(o => (
-              <button key={o.k} role="tab" aria-selected={look === o.k} className={`ex-tab ${look === o.k ? 'on' : ''}`} onClick={() => choose(o.k)}>
-                <span className="ex-tab-t">{o.title}</span>
-                {o.price && <span className="ex-tab-p">{o.price}</span>}
+              <button key={o.k} role="radio" aria-checked={look === o.k} className={`ex-item ${look === o.k ? 'on' : ''}`} onClick={() => choose(o.k)}>
+                <span className="ex-radio" />
+                <span className="grow"><span className="ex-item-t">{o.title}</span><span className="ex-item-s">{o.sub}</span></span>
+                {o.price && <span className={`ex-item-p ${o.k === 'free' ? 'muted' : ''}`}>{o.price}</span>}
               </button>
             ))}
           </div>
-          <div className="ex-desc small muted">{options.find(o => o.k === look)?.sub}</div>
 
           {paid && (
-            <button className="ex-row" onClick={toggleHd} disabled={hdOk === false} style={{ opacity: hdOk === false ? 0.6 : 1 }}>
-              <Zap size={16} color="var(--amber)" />
-              <span className="grow">
-                <span className="ex-row-t">HD ×2 enhance</span>
-                <span className="ex-row-s">{hdOk === false ? 'Needs Chrome with WebGPU' : hdK < 1.1 ? 'Already at the largest size' : 'Free · runs on your phone'}</span>
-              </span>
-              <span className={`switch ${willHd ? 'on' : ''}`} />
-            </button>
+            <>
+              <div className="ex-sec">Quality</div>
+              <div className="ex-list">
+                <button className="ex-item" onClick={toggleHd} disabled={hdOk === false} style={{ opacity: hdOk === false ? 0.6 : 1 }}>
+                  <span className="grow">
+                    <span className="ex-item-t">HD ×2 enhance</span>
+                    <span className="ex-item-s">{hdOk === false ? 'Needs Chrome with WebGPU' : hdK < 1.1 ? 'Already at the largest size' : 'Free · runs on your phone'}</span>
+                  </span>
+                  <span className={`switch ${willHd ? 'on' : ''}`} />
+                </button>
+              </div>
+            </>
           )}
 
-          <div className="ex-info">
-            <Check size={14} color="var(--green)" />
-            <span><b>{outSize}</b> · {Math.round(willHd ? plan.cell * hdK : plan.cell)} px per skin, full quality</span>
-          </div>
           {paid && walletEnabled && wallet.user && <div className="tiny muted" style={{ textAlign: 'center' }}>Balance ₹{wallet.balance ?? '…'} · charged only when the picture is ready</div>}
         </div>
       )}

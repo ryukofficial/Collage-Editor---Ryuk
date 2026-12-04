@@ -125,6 +125,17 @@ export default function App() {
     toast.success(`Added ${added.length} picture${added.length === 1 ? '' : 's'}`, { id: t })
   }
 
+  // ryukcreates.shop/admin: open the admin panel (or the login first).
+  // Only admin accounts get in; the database checks it on every action.
+  const adminLink = useRef(window.location.pathname.replace(/\/+$/, '') === '/admin')
+  useEffect(() => {
+    if (!adminLink.current || !wallet.ready) return
+    adminLink.current = false
+    window.history.replaceState(null, '', '/' + window.location.search + window.location.hash)
+    if (!walletEnabled || wallet.admin) open('admin')
+    else open('wallet', 'Admin area: log in with the admin account.')
+  }, [wallet.ready, wallet.admin, open])
+
   // admin: tap the name 3 times (only admin accounts get in)
   const onBrand = () => {
     const now = Date.now(), t = taps.current
