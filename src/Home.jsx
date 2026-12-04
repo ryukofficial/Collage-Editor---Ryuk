@@ -1,5 +1,5 @@
 // Home: start a collage in one tap.
-import { RYUK_GAMES_URL, RYUK_GAMES_DEALS } from './lib/ryukGames.js'
+import { RYUK_GAMES_URL, useRyukGamesDeals } from './lib/ryukGames.js'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Gem, CalendarCheck, Crown, Globe } from 'lucide-react'
 const DEAL_ICONS = { gem: Gem, calendar: CalendarCheck, crown: Crown, globe: Globe }
@@ -9,6 +9,7 @@ import { loadThumb } from './lib/images.js'
 import { useWallet, walletEnabled, AUTO_COLLAGE_PRICE } from './lib/wallet.js'
 
 export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
+  const deals = useRyukGamesDeals()
   const items = useCollage(s => s.items)
   const bg = useCollage(s => s.bg)
   const name = useCollage(s => s.name)
@@ -88,15 +89,15 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             <div className="rg-deals">
               <div className="rg-head"><span>Ryuk Games deals</span><a href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">See all <ChevronRight size={14} /></a></div>
               <div className="rg-grid">
-                {RYUK_GAMES_DEALS.map(d => {
+                {deals.map(d => {
                   const Icon = DEAL_ICONS[d.icon] || Gem
                   return (
-                    <a key={d.title} className="rg-deal" href={d.url} target="_blank" rel="noopener noreferrer">
-                      <span className="rg-ic"><Icon size={20} /></span>
+                    <a key={d.title + d.sub} className="rg-deal" href={d.url} target="_blank" rel="noopener noreferrer">
+                      <span className="rg-ic">{d.image ? <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <Icon size={20} />}</span>
                       <span className="rg-dt">
                         <span className="rg-dn">{d.title}</span>
-                        <span className="rg-ds">{d.sub}</span>
-                        <span className="rg-dp">{d.price ? <>{d.price}{d.off && <> · {d.off}</>}</> : 'Top up'}</span>
+                        {d.sub && <span className="rg-ds">{d.sub}</span>}
+                        <span className="rg-dp">{d.price || 'Top up'}</span>
                       </span>
                     </a>
                   )

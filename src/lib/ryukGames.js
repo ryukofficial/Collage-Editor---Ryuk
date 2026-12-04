@@ -1,11 +1,43 @@
 // Ryuk Games (our top-up store) on the Ryuk Creates home page.
-// To show a price or discount on a deal, fill in `price` (e.g. '₹170') and
-// `off` (e.g. '19% off'). Leave them empty and the card just says "Top up".
-export const RYUK_GAMES_URL = 'https://ryukgames.com'
+// The deals come live from the store (ryukgames.com/api/showcase), so the
+// pictures and prices always match it. If the store can't be reached, the
+// simple tiles below are shown instead.
+import { useEffect, useState } from 'react'
 
-export const RYUK_GAMES_DEALS = [
-  { title: 'MLBB Diamonds', sub: 'India · instant to your game ID', price: '', off: '', url: RYUK_GAMES_URL, icon: 'gem' },
-  { title: 'Weekly Diamond Pass', sub: 'Mobile Legends', price: '', off: '', url: RYUK_GAMES_URL, icon: 'calendar' },
-  { title: 'Magic Chess: Go Go', sub: 'Small packs', price: '', off: '', url: RYUK_GAMES_URL, icon: 'crown' },
-  { title: 'Other regions', sub: 'PH · ID · MY · SG · RU · TR', price: '', off: '', url: RYUK_GAMES_URL, icon: 'globe' },
+export const RYUK_GAMES_URL = 'https://ryukgames.com'
+const SHOWCASE = `${RYUK_GAMES_URL}/api/showcase`
+
+export const FALLBACK_DEALS = [
+  { title: 'MLBB Diamonds', sub: 'Instant to your game ID', url: RYUK_GAMES_URL, icon: 'gem' },
+  { title: 'Weekly Diamond Pass', sub: 'Mobile Legends', url: RYUK_GAMES_URL, icon: 'calendar' },
+  { title: 'Magic Chess: Go Go', sub: 'Small packs', url: RYUK_GAMES_URL, icon: 'crown' },
+  { title: 'Other regions', sub: 'PH · ID · MY · SG · RU · TR', url: RYUK_GAMES_URL, icon: 'globe' },
 ]
+
+const safeUrl = u => (typeof u === 'string' && /^https:\/\/(www\.)?ryukgames\.com\//.test(u) ? u : null)
+const rupees = n => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+
+let cache = null
+async function loadDeals() {
+  if (cache) return cache
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 6000)
+  try {
+    const r = await fetch(SHOWCASE, { signal: ctrl.signal })
+    if (!r.ok) return null
+    const data = await r.json()
+    const out = []
+    for (const g of data?.games || []) {
+      const url = safeUrl(g.url); if (!url || typeof g.name !== 'string') continue
+      out.push({ title: g.name.slice(0, 40), sub: String(g.note || '').slice(0, 40), price: g.from ? `from ${rupees(g.from)}` : '', image: safeUrl(g.image), url })
+      if (g.weekly && g.weekly.price) out.push({ title: String(g.weekly.name || 'Weekly Diamond Pass').slice(0, 40), sub: g.name.slice(0, 40), price: rupees(g.weekly.price), image: safeUrl(g.weekly.image) || safeUrl(g.image), url })
+    }
+    cache = out.slice(0, 6)
+    return cache.length ? cache : null
+  } catch { return null } finally { clearTimeout(t) }
+}
+
+export function useRyukGamesDeals() {
+  const [deals, setDeals] = useState(cache)
+  useEffect(() => { let on = true; loadDeals().then(d => { if (on && d) setDeals(d) }); return () => { on = false } }, [])
+  return deals || FALLBACK_DEALS
+}
