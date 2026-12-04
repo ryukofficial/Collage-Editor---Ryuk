@@ -98,10 +98,10 @@ function SeriesInput({ value, onChange, onPick, placeholder, disabled, style }) 
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); pick(matches[0] && !exact && (value || '').trim() && seriesScore(matches[0], value) >= 80 ? matches[0] : (value || '').trim()) } }} />
       {open && !disabled && (matches.length > 0 || (value || '').trim()) && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: '100%', marginTop: '4px', zIndex: 5, background: 'var(--surface-2)', border: '1px solid #3a3a3c', borderRadius: '10px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)', maxHeight: '240px', overflowY: 'auto' }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: '100%', marginTop: '4px', zIndex: 5, background: 'var(--surface-2)', border: '1px solid var(--line-2)', borderRadius: '10px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(17,20,24,0.15)', maxHeight: '240px', overflowY: 'auto' }}>
           {matches.map(s => (
             <button key={s} type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(s)}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: s === value ? 'var(--line-2)' : 'none', border: 'none', borderBottom: '1px solid var(--line-2)', color: '#fff', fontSize: '13px', padding: '9px 11px', cursor: 'pointer' }}>{s}</button>
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: s === value ? 'var(--line-2)' : 'none', border: 'none', borderBottom: '1px solid var(--line-2)', color: 'var(--text)', fontSize: '13px', padding: '9px 11px', cursor: 'pointer' }}>{s}</button>
           ))}
           {(value || '').trim() && !exact && (
             <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(value.trim())}
@@ -114,7 +114,7 @@ function SeriesInput({ value, onChange, onPick, placeholder, disabled, style }) 
     </div>
   )
 }
-const field = { width: '100%', boxSizing: 'border-box', background: 'var(--surface-2)', border: '1px solid var(--line-2)', borderRadius: '10px', padding: '9px 11px', color: '#fff', fontSize: '14px', outline: 'none' }
+const field = { width: '100%', boxSizing: 'border-box', background: 'var(--surface-2)', border: '1px solid var(--line-2)', borderRadius: '10px', padding: '9px 11px', color: 'var(--text)', fontSize: '14px', outline: 'none' }
 const small = { ...field, padding: '7px 9px', fontSize: '13px' }
 const label = { display: 'block', color: 'var(--text-2)', fontSize: '12px', fontWeight: 600, margin: '12px 0 6px' }
 const btn = (on = true) => ({ width: '100%', background: on ? 'var(--accent)' : 'var(--surface-3)', border: 'none', borderRadius: '10px', color: on ? '#fff' : 'var(--text-3)', fontSize: '15px', fontWeight: 700, padding: '12px', cursor: on ? 'pointer' : 'default' })
@@ -186,6 +186,8 @@ function AddSkins({ heroes, password, busy, setBusy }) {
 
   const problems = row => {
     if (!row.hero.trim() || !row.skin.trim()) return 'Enter the hero and skin name'
+    // a phone photo's number (e.g. "1001736251") is not a skin name
+    if (/^(img[_-]?|image|screenshot[_-]?)?\d[\d_ -]*$/i.test(row.skin.trim())) return 'Type the skin\'s real name (this looks like a photo number)'
     const h = heroes.find(x => x.name.toLowerCase() === row.hero.trim().toLowerCase())
     if (h && h.skins.some(s => s.name.toLowerCase() === row.skin.trim().toLowerCase())) return `${h.name} already has this skin`
     const dup = rows.filter(x => x.hero.trim().toLowerCase() === row.hero.trim().toLowerCase() && x.skin.trim().toLowerCase() === row.skin.trim().toLowerCase())

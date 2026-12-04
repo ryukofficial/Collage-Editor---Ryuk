@@ -78,6 +78,7 @@ const findHero = (heroes, name) => {
 
 function checkNames(heroName, skinName) {
   if (!NAME_RE.test(heroName) || !NAME_RE.test(skinName) || !heroIdOf(heroName)) throw httpError(400, 'invalid_request')
+  if (/^(img[_-]?|image|screenshot[_-]?)?\d[\d_ -]*$/i.test(skinName)) throw httpError(400, 'invalid_request')   // a photo number, not a skin name
 }
 function checkSeries(series) {
   if (series && !NAME_RE.test(series)) throw httpError(400, 'invalid_request')
