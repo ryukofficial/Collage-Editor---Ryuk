@@ -244,7 +244,11 @@ async function chargeOnce(path, json, note) {
 }
 
 export const PRO_EXPORT_PRICE = 50
-export const chargeAutoCollage = found => chargeOnce('scan-charge', { found }, 'Auto Collage')
+// Auto Collage price for a number of skins (the server works out the real
+// charge; rescans within 30 minutes only pay the difference)
+export const autoCollagePrice = n => (n <= 0 ? 0 : n <= 200 ? 10 : Math.min(40, 10 + 5 * Math.ceil((n - 200) / 100)))
+const newReq = () => (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '')
+export const chargeAutoCollage = found => chargeOnce('scan-charge', { found, req: newReq() }, 'Auto Collage')
 export const chargeProExport = () => chargeOnce('pro-export-charge', {}, 'Export for editing')
 
 // ── Paid Ryuk Profile HD export (₹10) ────────────────────────────────────────

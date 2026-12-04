@@ -54,7 +54,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
           <button className="hero-card" onClick={() => open('auto')}>
             <div className="tiles">{Array.from({ length: 16 }, (_, i) => <i key={i} />)}</div>
             <div className="hero-copy">
-              <span className="badge" style={{ marginBottom: 12, background: 'rgba(255,255,255,.12)', color: '#fff' }}><ScanSearch size={12} style={{ marginRight: 5 }} /> AUTO COLLAGE{walletEnabled ? ` · ₹${AUTO_COLLAGE_PRICE}` : ''}</span>
+              <span className="badge" style={{ marginBottom: 12, background: 'rgba(255,255,255,.12)', color: '#fff' }}><ScanSearch size={12} style={{ marginRight: 5 }} /> AUTO COLLAGE{walletEnabled ? ` · from ₹${AUTO_COLLAGE_PRICE}` : ''}</span>
               <div className="h1" style={{ maxWidth: 280, color: '#fff' }}>Your whole collection,<br /><span style={{ color: '#7fa6ff' }}>one collage.</span></div>
               <div className="small" style={{ color: '#aab3c5', marginTop: 8, maxWidth: 300 }}>Upload skin screenshots — every skin is found, sorted by tier and laid out for you.</div>
               <span className="hero-cta"><Upload size={18} /> Upload screenshots</span>
@@ -90,6 +90,11 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               <span aria-hidden="true">·</span>
               <a href="https://wa.me/+918453899194" target="_blank" rel="noopener noreferrer">Contact</a>
             </nav>
+            <nav className="site-foot-legal">
+              <a href="/about.html">About</a><a href="/contact.html">Contact us</a><a href="/terms.html">Terms</a>
+              <a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a><a href="/delivery.html">Delivery</a>
+            </nav>
+            <div>Operated by Ryuk Official Store · Udyam UDYAM-AS-11-0004310 · Haflong, Assam</div>
             <div>© {new Date().getFullYear()} Ryuk Creates · Not affiliated with Moonton</div>
           </footer>
         </div>

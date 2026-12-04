@@ -9,7 +9,7 @@ import { buildVocabulary, sortByPosition } from '../scan/match.js'
 import { sortForCollage } from '../lib/skinSeries.js'
 import { skinsToItems } from '../lib/add.js'
 import { useCollage } from '../lib/store.js'
-import { useWallet, walletEnabled, walletError, refreshWallet, chargeAutoCollage, AUTO_COLLAGE_PRICE } from '../lib/wallet.js'
+import { useWallet, walletEnabled, walletError, refreshWallet, chargeAutoCollage, AUTO_COLLAGE_PRICE, autoCollagePrice } from '../lib/wallet.js'
 
 const MAX_SHOTS = 40
 let vocab = null
@@ -132,10 +132,10 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
   const scan = async () => {
     if (!shots.length) return
     if (walletEnabled && !paidFor.current) {
-      if (!wallet.user) { onOpenWallet(`Log in to use Auto Collage (₹${AUTO_COLLAGE_PRICE}, charged only when you add skins).`); return }
+      if (!wallet.user) { onOpenWallet(`Log in to use Auto Collage (from ₹${AUTO_COLLAGE_PRICE}, charged only when you add skins).`); return }
       let fresh = null
       try { fresh = await refreshWallet() } catch { fresh = null }
-      if (fresh && fresh.balance < AUTO_COLLAGE_PRICE) { onOpenWallet(`Auto Collage costs ₹${AUTO_COLLAGE_PRICE}. Add money — your screenshots stay here.`); return }
+      if (fresh && fresh.balance < AUTO_COLLAGE_PRICE) { onOpenWallet(`Auto Collage costs from ₹${AUTO_COLLAGE_PRICE}. Add money — your screenshots stay here.`); return }
     }
     setPhase('scanning'); setError('')
     const c = new AbortController(); ctrl.current = c
@@ -187,9 +187,14 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
     if (!chosen.length || adding.current) return
     adding.current = true
     setError('')
-    setPhase('adding'); setProg({ percent: 0, message: walletEnabled && !paidFor.current ? `Taking ₹${AUTO_COLLAGE_PRICE} from your wallet…` : '' })
-    if (walletEnabled && !paidFor.current) {
-      try { await chargeAutoCollage(chosen.length); paidFor.current = true } catch (err) {
+    setPhase('adding'); setProg({ percent: 0, message: walletEnabled ? 'Taking payment from your wallet…' : '' })
+    if (walletEnabled) {
+      // every add asks the server: within 30 minutes only the difference is charged
+      try {
+        const out = await chargeAutoCollage(chosen.length); paidFor.current = true
+        if (out?.charged === 0) toast('No extra charge: these skins are part of your last 30 minutes.')
+        else if (out?.charged > 0) toast.success(`₹${out.charged} taken from your wallet`)
+      } catch (err) {
         setError(walletError(err))
         if (/insufficient_balance|not_logged_in/.test(`${err?.code} ${err?.message}`)) onOpenWallet(walletError(err))
         setPhase('results'); adding.current = false
@@ -223,7 +228,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
           <div className="row">
             <button className="btn btn-ghost" onClick={() => { setPhase('pick'); setCands([]); setShared([]) }}>Back</button>
             <button className="btn btn-primary grow btn-lg" disabled={!chosen.length} onClick={add}>
-              Add {chosen.length} skin{chosen.length === 1 ? '' : 's'}{walletEnabled && !paidFor.current ? ` · ₹${AUTO_COLLAGE_PRICE}` : ''}
+              Add {chosen.length} skin{chosen.length === 1 ? '' : 's'}{walletEnabled ? ` · ${paidFor.current ? 'up to ' : ''}₹${autoCollagePrice(chosen.length)}` : ''}
             </button>
           </div>
         ) : phase === 'adding' ? (
@@ -240,7 +245,12 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
               <ImagePlus size={36} color="var(--accent)" />
               <div className="h2" style={{ marginTop: 10 }}>Choose screenshots</div>
               <div className="small muted" style={{ marginTop: 6, lineHeight: 1.5 }}>Open your Collection / skins page in MLBB, take screenshots<br />where the skin names are visible, then pick them here.</div>
-              {walletEnabled && <div className="badge pink" style={{ marginTop: 14 }}>₹{AUTO_COLLAGE_PRICE} · only charged when skins are added</div>}
+              {walletEnabled && (
+                <div className="small muted" style={{ marginTop: 14, lineHeight: 1.5, textAlign: 'center' }}>
+                  <span className="badge pink">₹10 up to 200 skins · +₹5 per 100 more · max ₹40</span><br />
+                  Only charged when skins are added. Scanning again within 30 minutes only costs the difference.
+                </div>
+              )}
             </button>
           ) : (
             <>

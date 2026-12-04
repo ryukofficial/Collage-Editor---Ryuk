@@ -5,7 +5,7 @@ import { Sheet } from '../ui/Sheet.jsx'
 import Thumb from './Thumb.jsx'
 import { useCollage } from '../lib/store.js'
 import { sortForCollage } from '../lib/skinSeries.js'
-import { SKIN_BY_ID } from '../lib/skins.js'
+import { SKIN_BY_ID, itemSkinId, loadSkinIndex } from '../lib/skins.js'
 
 const loadCols = () => { try { const v = +localStorage.getItem('arrangeCols2'); if (v >= 3 && v <= 12) return v } catch { /* */ } return window.innerWidth >= 900 ? 9 : window.innerWidth >= 600 ? 7 : 5 }
 
@@ -28,10 +28,12 @@ export default function ArrangeSheet({ onClose }) {
     const next = order.slice(); const [m] = next.splice(i, 1); next.splice(to, 0, m)
     setOrder(next); setSel(null)
   }
-  const autoSort = () => {
-    const lib = order.filter(it => it.skin && SKIN_BY_ID.has(it.skin))
-    const rest = order.filter(it => !(it.skin && SKIN_BY_ID.has(it.skin)))
-    const sorted = sortForCollage(lib.map(it => ({ it, heroId: SKIN_BY_ID.get(it.skin).heroId, skinName: SKIN_BY_ID.get(it.skin).skinName }))).map(x => x.it)
+  const autoSort = async () => {
+    await loadSkinIndex()
+    // library skins (also ones saved under an older name) are sorted; your own uploads go last
+    const withId = order.map(it => ({ it, id: itemSkinId(it) }))
+    const lib = withId.filter(x => x.id), rest = withId.filter(x => !x.id).map(x => x.it)
+    const sorted = sortForCollage(lib.map(({ it, id }) => ({ it, heroId: SKIN_BY_ID.get(id).heroId, skinName: SKIN_BY_ID.get(id).skinName }))).map(x => x.it)
     setOrder([...sorted, ...rest]); setSel(null)
   }
   const shown = useMemo(() => {

@@ -122,3 +122,22 @@ export function searchSkins(query, limit = 40) {
   }
   return out
 }
+
+// The library skin of a collage item, also for collages saved before a skin
+// was renamed (e.g. "Ling — Ghosmo" is now "Ling — Cosmo Guard"): found by
+// the item's picture file, then by its name.
+const RENAMED = { 'ling__Ghosmo': 'ling__Cosmo Guard', 'chou__10th Anniversary': "chou__Starforger's Glory", 'gusion__KOF': "gusion__K'", 'zilong__1000083608': 'zilong__Ascendant of Flame' }
+export function itemSkinId(it) {
+  if (!it) return null
+  if (it.skin && SKIN_BY_ID.has(it.skin)) return it.skin
+  if (it.skin && RENAMED[it.skin]) return RENAMED[it.skin]
+  if (it.key && index) {
+    for (const [id, entry] of Object.entries(index)) if (entry.endsWith(`/${it.key}`) && SKIN_BY_ID.has(id)) return id
+  }
+  const m = /^(.+?) — (.+)$/.exec(it.name || '')
+  if (m) {
+    const s = ALL_SKINS.find(x => x.heroName.toLowerCase() === m[1].toLowerCase() && x.skinName.toLowerCase() === m[2].toLowerCase())
+    if (s) return s.id
+  }
+  return null
+}

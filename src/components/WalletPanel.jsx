@@ -210,7 +210,7 @@ function AddMoney({ phone, code }) {
         {n > 0 ? `Pay ${rupees(n)} with a UPI app` : 'Open a UPI app to pay'}
       </a>
       <p style={{ margin: '6px 0 14px', color: C.text3, fontSize: '12px' }}>
-        ₹{AUTO_COLLAGE_PRICE} = 1 Auto Collage scan.
+        Auto Collage: ₹{AUTO_COLLAGE_PRICE} up to 200 skins, +₹5 per 100 more (max ₹40).
       </p>
 
       <label style={label} htmlFor="w-utr">2. UPI reference number (optional, helps us find your payment)</label>
@@ -262,7 +262,7 @@ function CashfreeTopUp({ onManual }) {
       </button>
       {error && <p style={errorText}>{error}</p>}
       <p style={{ margin: '10px 0 0', color: C.text3, fontSize: '11px', lineHeight: 1.5 }}>
-        Payments are handled securely by Cashfree. <button type="button" onClick={onManual} style={{ background: 'none', border: 'none', padding: 0, color: C.text2, textDecoration: 'underline', fontSize: '11px', cursor: 'pointer' }}>Pay by UPI QR and WhatsApp instead</button>
+        Payments are handled securely by Cashfree. <a href="/refunds.html" target="_blank" rel="noopener" style={{ color: C.text2 }}>Refunds</a> · <a href="/terms.html" target="_blank" rel="noopener" style={{ color: C.text2 }}>Terms</a>. <button type="button" onClick={onManual} style={{ background: 'none', border: 'none', padding: 0, color: C.text2, textDecoration: 'underline', fontSize: '11px', cursor: 'pointer' }}>Pay by UPI QR and WhatsApp instead</button>
       </p>
     </div>
   )
@@ -420,7 +420,7 @@ export default function WalletPanel({ onClose, reason }) {
                 <div style={{ flex: 1 }}>
                   <p style={{ margin: 0, color: C.text3, fontSize: '12px' }}>Balance · {w.phone} · code {walletCode(w.user)}</p>
                   <p style={{ margin: '2px 0 0', color: C.text, fontSize: '28px', fontWeight: 700 }}>{w.balance == null ? '…' : rupees(w.balance)}</p>
-                  <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '12px' }}>Auto Collage ₹{AUTO_COLLAGE_PRICE} (only when skins are added) · Ryuk exports ₹50.</p>
+                  <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '12px' }}>Auto Collage from ₹{AUTO_COLLAGE_PRICE} (only when skins are added) · Ryuk exports ₹50.</p>
                 </div>
               </div>
 
