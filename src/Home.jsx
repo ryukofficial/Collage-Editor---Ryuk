@@ -110,7 +110,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               <li><b>Take screenshots</b><span>In the game, open Collection → Skins and screenshot every page.</span></li>
               <li><b>Upload them to Auto Collage</b><span>Every skin name is read for you and matched to its picture. Scanning is free.</span></li>
               <li><b>Check and add</b><span>Untick anything wrong, then add the skins to your collage. You only pay at this step.</span></li>
-              <li><b>Arrange and export</b><span>Sort by tier, hero or series, change the layout and background, then save the picture in full quality.</span></li>
+              <li><b>Arrange and export</b><span>Sort by tier, hero or series, change the layout and background, then save it as a full-quality picture — free, or in a Ryuk style.</span></li>
             </ol>
             <div className="about-grid">
               <div><b>Pick skins</b><span>Build a collage by hand, hero by hero or tier by tier — no screenshots needed.</span></div>
@@ -120,9 +120,9 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             </div>
             <h3 className="about-h3">Prices</h3>
             <ul className="about-prices">
-              <li><span>Making and saving a collage</span><b>Free</b></li>
+              <li><span>Making a collage and full-quality PNG export</span><b>Free</b></li>
               <li><span>Auto Collage, when you add the skins</span><b>₹10 up to 200 skins, max ₹40</b></li>
-              <li><span>Export for editing (Ryuk export)</span><b>from ₹20</b></li>
+              <li><span>Export in a Ryuk style (Dark / Classic)</span><b>from ₹20</b></li>
               <li><span>Ryuk Profile HD export</span><b>₹10</b></li>
             </ul>
             <p className="about-note">Payments come from your wallet. Log in with your phone number, add money, and the balance stays on your account. Need help? Use “Contact” below.</p>
