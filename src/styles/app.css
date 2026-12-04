@@ -440,3 +440,22 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .howto-ic { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--accent-soft, #eaf0ff); color: var(--accent); display: grid; place-items: center; }
 .rg-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(14, 18, 32, .7); }
 .rg-wic { width: 56px; height: 56px; border-radius: 12px; }
+
+/* Home: how it works */
+.about { margin-top: 28px; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-sm); }
+.about-h { font: 700 20px var(--font-display); letter-spacing: -0.01em; }
+.about-lead { font-size: 13.5px; line-height: 1.5; color: var(--text-2); margin-top: 6px; }
+.about-steps { list-style: none; counter-reset: s; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.about-steps li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; }
+.about-steps li::before { content: counter(s); grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; }
+.about-steps b, .about-grid b { font-size: 14px; }
+.about-steps span, .about-grid span { font-size: 12.5px; line-height: 1.45; color: var(--text-3); }
+.about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.about-grid div { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: var(--r); background: var(--surface-2); }
+.about-h3 { font-size: 15px; font-weight: 700; margin-top: 18px; }
+.about-prices { list-style: none; margin: 8px 0 0; padding: 0; }
+.about-prices li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.about-prices li:first-child { border-top: none; }
+.about-prices span { color: var(--text-2); }
+.about-prices b { text-align: right; white-space: nowrap; }
+.about-note { font-size: 12.5px; line-height: 1.5; color: var(--text-3); margin-top: 12px; }

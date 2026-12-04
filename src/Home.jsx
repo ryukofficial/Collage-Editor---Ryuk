@@ -103,6 +103,31 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             </a>
           </section>
 
+          <section className="about" aria-labelledby="about-h">
+            <h2 id="about-h" className="about-h">How Ryuk Creates works</h2>
+            <p className="about-lead">Ryuk Creates turns your Mobile Legends skin collection into one clean picture you can share or use to sell your account.</p>
+            <ol className="about-steps">
+              <li><b>Take screenshots</b><span>In the game, open Collection → Skins and screenshot every page.</span></li>
+              <li><b>Upload them to Auto Collage</b><span>Every skin name is read for you and matched to its picture. Scanning is free.</span></li>
+              <li><b>Check and add</b><span>Untick anything wrong, then add the skins to your collage. You only pay at this step.</span></li>
+              <li><b>Arrange and export</b><span>Sort by tier, hero or series, change the layout and background, then save the picture in full quality.</span></li>
+            </ol>
+            <div className="about-grid">
+              <div><b>Pick skins</b><span>Build a collage by hand, hero by hero or tier by tier — no screenshots needed.</span></div>
+              <div><b>Ryuk Profile</b><span>A profile showcase made from your profile, stats and skin screenshots.</span></div>
+              <div><b>Cut skins</b><span>Cut skin pictures out of a single screenshot.</span></div>
+              <div><b>Projects</b><span>Your collages are saved on this phone so you can come back and edit them.</span></div>
+            </div>
+            <h3 className="about-h3">Prices</h3>
+            <ul className="about-prices">
+              <li><span>Making and saving a collage</span><b>Free</b></li>
+              <li><span>Auto Collage, when you add the skins</span><b>₹10 up to 200 skins, max ₹40</b></li>
+              <li><span>Export for editing (Ryuk export)</span><b>from ₹20</b></li>
+              <li><span>Ryuk Profile HD export</span><b>₹10</b></li>
+            </ul>
+            <p className="about-note">Payments come from your wallet. Log in with your phone number, add money, and the balance stays on your account. Need help? Use “Contact” below.</p>
+          </section>
+
           <p className="tiny muted" style={{ textAlign: 'center', marginTop: 22 }}>Unlimited skins · full quality export · works on weak internet</p>
 
           <footer className="site-foot">
