@@ -56,7 +56,7 @@ function Drawer({ onClose, open, admin }) {
           <div className="divider" />
           <Item icon={MessageCircle} title="Contact developer" sub="Chat on WhatsApp" href="https://wa.me/+918453899194" color="#8fb58f" />
           <Item icon={Store} title="Buy MLBB accounts" sub="WhatsApp channel" href="https://www.whatsapp.com/channel/0029Vb7BZhZ7oQhVBdxFo73a" color="#8fb58f" />
-          <Item icon={Gem} title="Recharge diamonds" sub="ryukgames.com" href="https://ryukgames.com" color="#c9a66b" />
+          <Item icon={Gem} title="Recharge diamonds" sub="ryukgames.com" href="https://ryukgames.com" color="#d99a12" />
         </div>
         <div className="tiny muted" style={{ textAlign: 'center', padding: 14 }}>Ryuk Creates © {new Date().getFullYear()}</div>
       </nav>

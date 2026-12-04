@@ -236,8 +236,8 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
         <>
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={e => { addFiles(e.target.files); e.target.value = '' }} />
           {!shots.length ? (
-            <button className="card" onClick={() => input.current.click()} style={{ width: '100%', padding: '36px 20px', textAlign: 'center', borderStyle: 'dashed', borderColor: 'rgba(201,166,107,.4)', background: 'var(--grad-soft)' }}>
-              <ImagePlus size={36} color="#e2c79a" />
+            <button className="card" onClick={() => input.current.click()} style={{ width: '100%', padding: '36px 20px', textAlign: 'center', borderStyle: 'dashed', borderColor: 'rgba(47,107,255,.4)', background: 'var(--accent-soft)' }}>
+              <ImagePlus size={36} color="var(--accent)" />
               <div className="h2" style={{ marginTop: 10 }}>Choose screenshots</div>
               <div className="small muted" style={{ marginTop: 6, lineHeight: 1.5 }}>Open your Collection / skins page in MLBB, take screenshots<br />where the skin names are visible, then pick them here.</div>
               {walletEnabled && <div className="badge pink" style={{ marginTop: 14 }}>₹{AUTO_COLLAGE_PRICE} · only charged when skins are added</div>}
@@ -261,12 +261,21 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
       )}
 
       {(phase === 'scanning' || phase === 'adding') && (
-        <div style={{ padding: '36px 4px' }}>
-          <div className="center-fill" style={{ padding: 0, marginBottom: 18 }}><Spinner size={34} /></div>
-          <div className="h3" style={{ textAlign: 'center', marginBottom: 12 }}>{prog.message || 'Starting…'}</div>
-          <Progress value={(prog.percent || 0) / 100} />
-          <div className="small muted" style={{ textAlign: 'center', marginTop: 8 }}>{prog.percent || 0}%</div>
-          <StayNote />
+        <div className="scan-view">
+          <div className="scan-preview" aria-hidden="true">
+            <div className="scan-shots">
+              {urls.slice(0, 12).map((u, i) => <div key={i} className="scan-shot">{u && <img src={u} alt="" />}</div>)}
+            </div>
+            <i className="scan-sweep" />
+          </div>
+          <div className="scan-status">
+            <div className="row" style={{ alignItems: 'baseline' }}>
+              <div className="h2 grow">{phase === 'adding' ? 'Adding skins…' : (prog.message || 'Starting…')}</div>
+              <span className="h3" style={{ color: 'var(--accent)' }}>{prog.percent || 0}%</span>
+            </div>
+            <Progress value={(prog.percent || 0) / 100} />
+            <StayNote />
+          </div>
         </div>
       )}
 

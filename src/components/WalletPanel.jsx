@@ -11,8 +11,8 @@ import {
 // ── Look (same palette as the rest of the app) ───────────────────────────────
 const C = {
   bg: 'var(--bg-2)', surface: 'var(--surface)', raised: 'var(--surface-2)', border: 'var(--line-2)', divider: 'var(--line)',
-  text: '#ffffff', text2: 'var(--text-2)', text3: 'var(--text-3)', accent: '#c9a66b',
-  green: '#22c55e', amber: '#f59e0b', red: '#f87171',
+  text: 'var(--text)', text2: 'var(--text-2)', text3: 'var(--text-3)', accent: 'var(--accent)',
+  green: '#0b8a62', amber: '#b06d00', red: '#c0353b',
 }
 const input = {
   width: '100%', boxSizing: 'border-box', height: '42px', background: C.raised, border: `1px solid ${C.border}`,
@@ -338,7 +338,7 @@ export default function WalletPanel({ onClose, reason }) {
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 350, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 350, background: 'rgba(14,18,32,0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div style={{ background: C.bg, borderRadius: '26px 26px 0 0', border: `1px solid ${C.border}`, borderBottom: 'none', width: '100%', maxWidth: '520px', maxHeight: '90dvh', display: 'flex', flexDirection: 'column' }}>

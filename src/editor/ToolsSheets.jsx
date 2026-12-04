@@ -51,20 +51,20 @@ export function CutSheet({ onClose, onAdded }) {
       <input ref={input} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) { setFile(f); setBoxes([]) } e.target.value = '' }} />
       {!file ? (
         <button className="card" onClick={() => input.current.click()} style={{ width: '100%', padding: '40px 20px', textAlign: 'center', borderStyle: 'dashed' }}>
-          <ImagePlus size={34} color="#e2c79a" /><div className="h3" style={{ marginTop: 10 }}>Choose a screenshot</div>
+          <ImagePlus size={34} color="var(--accent)" /><div className="h3" style={{ marginTop: 10 }}>Choose a screenshot</div>
         </button>
       ) : size && (
         <>
           <div ref={box} onClick={tap} style={{ position: 'relative', width: '100%', aspectRatio: `${size.w} / ${size.h}`, borderRadius: 12, overflow: 'hidden', touchAction: 'manipulation' }}>
             <img src={url} alt="" draggable={false} style={{ width: '100%', height: '100%' }} />
             {boxes.map((b, i) => (
-              <div key={i} style={{ position: 'absolute', left: `${b.x / size.w * 100}%`, top: `${b.y / size.h * 100}%`, width: `${b.s / size.w * 100}%`, aspectRatio: '1', border: '2px solid #c9a66b', boxShadow: '0 0 0 1px rgba(0,0,0,.5)', borderRadius: 4, pointerEvents: 'none' }}>
-                <span className="badge pink" style={{ position: 'absolute', top: 3, left: 3, background: '#c9a66b', color: '#1b150c' }}>{i + 1}</span>
+              <div key={i} style={{ position: 'absolute', left: `${b.x / size.w * 100}%`, top: `${b.y / size.h * 100}%`, width: `${b.s / size.w * 100}%`, aspectRatio: '1', border: '2px solid #2f6bff', boxShadow: '0 0 0 1px rgba(0,0,0,.5)', borderRadius: 4, pointerEvents: 'none' }}>
+                <span className="badge pink" style={{ position: 'absolute', top: 3, left: 3, background: 'var(--accent)', color: '#fff' }}>{i + 1}</span>
               </div>
             ))}
           </div>
           <label className="label">Box size · {side} px</label>
-          <input type="range" min={Math.round(Math.min(size.w, size.h) * 0.05)} max={Math.min(size.w, size.h)} value={side} onChange={e => setSide(+e.target.value)} style={{ width: '100%', accentColor: '#c9a66b' }} />
+          <input type="range" min={Math.round(Math.min(size.w, size.h) * 0.05)} max={Math.min(size.w, size.h)} value={side} onChange={e => setSide(+e.target.value)} style={{ width: '100%', accentColor: '#2f6bff' }} />
           <button className="btn btn-ghost btn-sm" style={{ marginTop: 10 }} onClick={() => input.current.click()}>Use another screenshot</button>
         </>
       )}

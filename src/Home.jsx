@@ -22,11 +22,11 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
   }, [items, bg])
 
   const tiles = [
-    { icon: Plus, title: 'Pick skins', sub: 'By hero', color: '#c9a66b', on: () => open('picker', 'heroes') },
-    { icon: Layers, title: 'By tier', sub: 'Legend, Grand, series…', color: '#a7b09a', on: () => open('picker', 'tiers') },
-    { icon: Upload, title: 'Upload', sub: 'Your own pictures', color: '#9aaab4', on: () => file.current.click() },
-    { icon: Contact, title: 'Ryuk Profile', sub: 'Profile showcase edit', color: '#cfa77f', on: () => open('profile') },
-    { icon: Scissors, title: 'Cut skins', sub: 'From a screenshot', color: '#9cae96', on: () => open('cut') },
+    { icon: Plus, title: 'Pick skins', sub: 'By hero', color: '#2f6bff', on: () => open('picker', 'heroes') },
+    { icon: Layers, title: 'By tier', sub: 'Legend, Grand, series…', color: '#d99a12', on: () => open('picker', 'tiers') },
+    { icon: Upload, title: 'Upload', sub: 'Your own pictures', color: '#0fa37f', on: () => file.current.click() },
+    { icon: Contact, title: 'Ryuk Profile', sub: 'Profile showcase edit', color: '#7b4dff', on: () => open('profile') },
+    { icon: Scissors, title: 'Cut skins', sub: 'From a screenshot', color: '#e5484d', on: () => open('cut') },
   ]
 
   return (
@@ -36,7 +36,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
         <div className="brand grow" onClick={onBrand}>Ryuk <b>Creates</b></div>
         {walletEnabled && (
           <button className="wallet-pill" onClick={() => open('wallet')}>
-            <Wallet size={16} color="#e2c79a" />{wallet.user ? `₹${wallet.balance ?? '…'}` : 'Log in'}
+            <Wallet size={16} color="var(--accent)" />{wallet.user ? `₹${wallet.balance ?? '…'}` : 'Log in'}
           </button>
         )}
       </div>
@@ -53,9 +53,12 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
 
           <button className="hero-card" onClick={() => open('auto')}>
             <div className="tiles">{Array.from({ length: 16 }, (_, i) => <i key={i} />)}</div>
-            <span className="badge pink" style={{ alignSelf: 'flex-start', marginBottom: 10, background: 'rgba(201,166,107,.14)' }}><ScanSearch size={12} style={{ marginRight: 5 }} /> AUTO COLLAGE{walletEnabled ? ` · ₹${AUTO_COLLAGE_PRICE}` : ''}</span>
-            <div className="h1" style={{ maxWidth: 320 }}>Your whole collection,<br /><span className="grad-text">one tap.</span></div>
-            <div className="small" style={{ color: 'var(--text-2)', marginTop: 8, maxWidth: 330 }}>Upload screenshots of your skins — every skin is found and placed for you.</div>
+            <div className="hero-copy">
+              <span className="badge" style={{ marginBottom: 12, background: 'rgba(255,255,255,.12)', color: '#fff' }}><ScanSearch size={12} style={{ marginRight: 5 }} /> AUTO COLLAGE{walletEnabled ? ` · ₹${AUTO_COLLAGE_PRICE}` : ''}</span>
+              <div className="h1" style={{ maxWidth: 280, color: '#fff' }}>Your whole collection,<br /><span style={{ color: '#7fa6ff' }}>one collage.</span></div>
+              <div className="small" style={{ color: '#aab3c5', marginTop: 8, maxWidth: 300 }}>Upload skin screenshots — every skin is found, sorted by tier and laid out for you.</div>
+              <span className="hero-cta"><Upload size={18} /> Upload screenshots</span>
+            </div>
           </button>
 
           <div className="tile-grid">

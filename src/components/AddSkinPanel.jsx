@@ -117,7 +117,7 @@ function SeriesInput({ value, onChange, onPick, placeholder, disabled, style }) 
 const field = { width: '100%', boxSizing: 'border-box', background: 'var(--surface-2)', border: '1px solid var(--line-2)', borderRadius: '10px', padding: '9px 11px', color: '#fff', fontSize: '14px', outline: 'none' }
 const small = { ...field, padding: '7px 9px', fontSize: '13px' }
 const label = { display: 'block', color: 'var(--text-2)', fontSize: '12px', fontWeight: 600, margin: '12px 0 6px' }
-const btn = (on = true) => ({ width: '100%', background: on ? '#c9a66b' : 'var(--surface-3)', border: 'none', borderRadius: '10px', color: on ? '#1b150c' : 'var(--text-3)', fontSize: '15px', fontWeight: 700, padding: '12px', cursor: on ? 'pointer' : 'default' })
+const btn = (on = true) => ({ width: '100%', background: on ? 'var(--accent)' : 'var(--surface-3)', border: 'none', borderRadius: '10px', color: on ? '#fff' : 'var(--text-3)', fontSize: '15px', fontWeight: 700, padding: '12px', cursor: on ? 'pointer' : 'default' })
 
 export default function AddSkinPanel({ onClose }) {
   const heroes = useMemo(() => [...skinsData].sort((a, b) => a.name.localeCompare(b.name)), [])
@@ -126,11 +126,11 @@ export default function AddSkinPanel({ onClose }) {
   const [busy, setBusy] = useState(false)
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 260, background: 'rgba(0,0,0,0.82)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
+    <div style={{ position: 'fixed', inset: 0, zIndex: 260, background: 'rgba(14,18,32,0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
       onClick={e => { if (e.target === e.currentTarget && !busy) onClose() }}>
       <div style={{ background: 'var(--surface)', borderRadius: '26px 26px 0 0', border: '1px solid var(--line-2)', borderBottom: 'none', width: '100%', maxWidth: '640px', height: '94vh', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px 10px', borderBottom: '1px solid var(--line)' }}>
-          <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#fff' }}>🛠 Skin library</p>
+          <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>Skin library</p>
           <button onClick={onClose} disabled={busy} style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: '20px', cursor: 'pointer' }}>✕</button>
         </div>
 
@@ -140,7 +140,7 @@ export default function AddSkinPanel({ onClose }) {
             {[['add', '➕ Add skins'], ['series', '🏷 Change series']].map(([k, t]) => (
               <button key={k} onClick={() => !busy && setTab(k)}
                 style={{ flex: 1, padding: '9px', borderRadius: '10px', fontSize: '13px', fontWeight: 700, cursor: 'pointer',
-                  background: tab === k ? '#c9a66b' : 'var(--surface-2)', color: tab === k ? '#1b150c' : '#fff', border: `1px solid ${tab === k ? '#c9a66b' : 'var(--line-2)'}` }}>{t}</button>
+                  background: tab === k ? 'var(--accent)' : 'var(--surface-2)', color: tab === k ? '#fff' : 'var(--text)', border: `1px solid ${tab === k ? 'var(--accent)' : 'var(--line-2)'}` }}>{t}</button>
             ))}
           </div>
         </div>
@@ -247,7 +247,7 @@ function AddSkins({ heroes, password, busy, setBusy }) {
         const isNewHero = r.hero.trim() && !heroes.some(h => h.name.toLowerCase() === r.hero.trim().toLowerCase())
         const isNewSeries = r.series.trim() && !SERIES_NAMES.some(s => s.toLowerCase() === r.series.trim().toLowerCase())
         return (
-          <div key={r.id} style={{ display: 'flex', gap: '10px', marginTop: '12px', padding: '10px', background: '#17171a', border: `1px solid ${r.status === 'error' ? '#ff6b6b' : r.status === 'uploaded' ? '#22c55e' : 'var(--line-2)'}`, borderRadius: '12px' }}>
+          <div key={r.id} style={{ display: 'flex', gap: '10px', marginTop: '12px', padding: '10px', background: 'var(--surface)', border: `1px solid ${r.status === 'error' ? '#ff6b6b' : r.status === 'uploaded' ? '#22c55e' : 'var(--line-2)'}`, borderRadius: '12px' }}>
             <img src={r.preview} alt="" style={{ width: '78px', height: '78px', objectFit: 'cover', borderRadius: '12px', flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: '6px' }}>
               <input list="skin-lib-heroes" value={r.hero} onChange={e => upd(r.id, { hero: e.target.value })} placeholder="Hero" style={small} disabled={busy} />
@@ -316,8 +316,8 @@ function ChangeSeries({ heroes, password, busy, setBusy }) {
         const isNew = v.trim() && !SERIES_NAMES.some(s => s.toLowerCase() === v.trim().toLowerCase())
         const dirty = v.trim() !== x.series
         return (
-          <div key={x.key} style={{ marginTop: '8px', padding: '9px 10px', background: '#17171a', border: `1px solid ${dirty ? '#c9a66b' : 'var(--line-2)'}`, borderRadius: '10px' }}>
-            <p style={{ margin: '0 0 6px', color: '#fff', fontSize: '13px', fontWeight: 600 }}>{x.hero} · <span style={{ color: 'var(--text-2)', fontWeight: 400 }}>{x.skin}</span></p>
+          <div key={x.key} style={{ marginTop: '8px', padding: '9px 10px', background: 'var(--surface)', border: `1px solid ${dirty ? 'var(--accent)' : 'var(--line-2)'}`, borderRadius: '10px' }}>
+            <p style={{ margin: '0 0 6px', color: 'var(--text)', fontSize: '13px', fontWeight: 600 }}>{x.hero} · <span style={{ color: 'var(--text-2)', fontWeight: 400 }}>{x.skin}</span></p>
             <div style={{ display: 'flex', gap: '6px' }}>
               <SeriesInput value={v} disabled={busy} onChange={val => setEdits(s => ({ ...s, [x.key]: val }))} placeholder="No series" style={small} />
               {v && <button disabled={busy} onClick={() => setEdits(s => ({ ...s, [x.key]: '' }))} style={{ ...small, width: 'auto', cursor: 'pointer' }}>None</button>}

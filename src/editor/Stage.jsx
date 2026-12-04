@@ -88,11 +88,11 @@ export default function Stage({ onTap, swapFrom, showNumbers }) {
       ctx.strokeStyle = color; ctx.lineWidth = w * px
       ctx.strokeRect((i % g.cols) * CELL + w * px / 2, g.bannerH + Math.floor(i / g.cols) * CELL + w * px / 2, CELL - w * px, CELL - w * px)
     }
-    if (d.selected) ring(d.selected, '#c9a66b')
+    if (d.selected) ring(d.selected, '#2f6bff')
     if (d.swapFrom) ring(d.swapFrom, '#8c9a86')
     if (dr?.target != null) {
       const ti = dr.target
-      ctx.fillStyle = 'rgba(201,166,107,.9)'
+      ctx.fillStyle = 'rgba(47,107,255,.9)'
       ctx.fillRect((ti % g.cols) * CELL - 2 * px, g.bannerH + Math.floor(ti / g.cols) * CELL + 6 * px, 4 * px, CELL - 12 * px)
     }
     ctx.restore()
@@ -104,7 +104,7 @@ export default function Stage({ onTap, swapFrom, showNumbers }) {
       ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 18
       if (t && !t.failed) ctx.drawImage(t, dr.x - size / 2, dr.y - size / 2, size, size)
       ctx.shadowBlur = 0; ctx.globalAlpha = 1
-      ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 2; ctx.strokeRect(dr.x - size / 2, dr.y - size / 2, size, size)
+      ctx.strokeStyle = '#2f6bff'; ctx.lineWidth = 2; ctx.strokeRect(dr.x - size / 2, dr.y - size / 2, size, size)
     }
   }, [])
 

@@ -5,14 +5,15 @@ import { adminSaveTiers } from '../lib/wallet.js'
 const TIERS = ['Legend', 'Grand', 'Exquisite', 'Deluxe', 'Exceptional', 'Elite', 'Basic', 'Common']
 
 const TIER_COLORS = {
-  Legend:      { bg: '#2a1a00', border: '#f5c842', text: '#f5c842' },
-  Grand:       { bg: '#1a002a', border: '#a855f7', text: '#c084fc' },
-  Exquisite:   { bg: '#001a2a', border: '#38bdf8', text: '#7dd3fc' },
-  Deluxe:      { bg: '#001a10', border: '#34d399', text: '#6ee7b7' },
-  Exceptional: { bg: '#1a1500', border: '#facc15', text: '#fde68a' },
-  Common:      { bg: '#1a1a1a', border: '#6b7280', text: '#9ca3af' },
-  '':          { bg: '#12121a', border: '#252535', text: '#555' },
+  Legend:      { bg: '#fff3d6', border: '#f0b429', text: '#8a5a00' },
+  Grand:       { bg: '#ffe1e1', border: '#e5484d', text: '#a3242a' },
+  Exquisite:   { bg: '#efe4ff', border: '#8e4ec6', text: '#5b2ca0' },
+  Deluxe:      { bg: '#e3ecff', border: '#3e63dd', text: '#2348a8' },
+  Exceptional: { bg: '#e3f5ee', border: '#12a37a', text: '#0b6b4f' },
+  Common:      { bg: '#eceef1', border: '#8a929c', text: '#3d444d' },
+  '':          { bg: '#f1f2f5', border: '#d5d9df', text: '#5b636e' },
 }
+
 
 // Starts from the tiers already published in skins.json, then applies any
 // unpublished changes saved on this device.
@@ -152,20 +153,20 @@ export default function AdminPanel({ onClose }) {
     <div style={{
       position: 'fixed', inset: 0, zIndex: 500,
       background: 'var(--bg-2)', display: 'flex', flexDirection: 'column',
-      fontFamily: "'DM Sans', sans-serif",
+      fontFamily: 'var(--font)',
     }}>
 
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '12px 16px', borderBottom: '1px solid var(--line-2)',
-        background: 'var(--bg-2)', flexShrink: 0, gap: '10px',
+        padding: '12px 16px', borderBottom: 'none',
+        background: 'var(--navy)', color: '#fff', flexShrink: 0, gap: '10px', flexWrap: 'wrap',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '18px' }}>⚙️</span>
+          
           <div>
-            <h1 style={{ color: '#fff', fontSize: '16px', fontWeight: 700, margin: 0 }}>Admin Panel</h1>
-            <p style={{ color: 'var(--text-3)', fontSize: '11px', margin: 0 }}>{allSkins.length} skins total</p>
+            <h1 style={{ color: '#fff', fontSize: '17px', fontWeight: 700, margin: 0, fontFamily: 'var(--font-display)' }}>Admin</h1>
+            <p style={{ color: '#aab3c5', fontSize: '12px', margin: 0 }}>{allSkins.length} skins total</p>
           </div>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -173,9 +174,9 @@ export default function AdminPanel({ onClose }) {
             onClick={() => { setBulkMode(b => !b); clearSelection() }}
             style={{
               background: bulkMode ? 'var(--surface-2)' : 'var(--surface-2)',
-              border: `1px solid ${bulkMode ? '#c9a66b' : 'var(--line-2)'}`,
+              border: `1px solid ${bulkMode ? 'var(--accent)' : 'var(--line-2)'}`,
               borderRadius: '12px', padding: '7px 12px',
-              color: bulkMode ? '#c9a66b' : 'var(--text-2)',
+              color: bulkMode ? 'var(--accent)' : 'var(--text-2)',
               fontWeight: 700, fontSize: '12px', cursor: 'pointer',
             }}
           >
@@ -203,7 +204,7 @@ export default function AdminPanel({ onClose }) {
             style={{
               background: publishStatus === 'success' ? '#065f46'
                 : publishStatus === 'error' ? '#3a0a0a'
-                : '#c9a66b',
+                : 'var(--accent)',
               border: `1px solid ${publishStatus === 'success' ? '#34d399' : publishStatus === 'error' ? '#ef4444' : 'transparent'}`,
               borderRadius: '12px', padding: '7px 14px',
               color: '#fff', fontWeight: 700, fontSize: '12px',
@@ -242,9 +243,9 @@ export default function AdminPanel({ onClose }) {
               style={{
                 flexShrink: 0,
                 background: isActive ? (c?.bg || 'var(--surface-2)') : 'var(--surface-2)',
-                border: `1px solid ${isActive ? (c?.border || '#c9a66b') : 'var(--line-2)'}`,
+                border: `1px solid ${isActive ? (c?.border || 'var(--accent)') : 'var(--line-2)'}`,
                 borderRadius: '7px', padding: '4px 10px',
-                color: isActive ? (c?.text || '#c9a66b') : 'var(--text-3)',
+                color: isActive ? (c?.text || 'var(--accent)') : 'var(--text-3)',
                 fontSize: '11px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
               }}
             >
@@ -264,14 +265,14 @@ export default function AdminPanel({ onClose }) {
           value={search} onChange={e => setSearch(e.target.value)}
           style={{
             flex: 1, background: 'var(--surface-2)', border: '1px solid var(--line-2)',
-            borderRadius: '12px', padding: '7px 12px', color: '#fff',
+            borderRadius: '12px', padding: '7px 12px', color: 'var(--text)',
             fontSize: '13px', outline: 'none',
           }}
         />
         <select value={filterHero} onChange={e => setFilterHero(e.target.value)}
           style={{
             background: 'var(--surface-2)', border: '1px solid var(--line-2)', borderRadius: '12px',
-            padding: '7px 10px', color: filterHero ? '#fff' : 'var(--text-3)',
+            padding: '7px 10px', color: filterHero ? 'var(--text)' : 'var(--text-3)',
             fontSize: '12px', outline: 'none', minWidth: '120px',
           }}
         >
@@ -320,7 +321,7 @@ export default function AdminPanel({ onClose }) {
                   )
                 })}
                 <button onClick={() => bulkAssign('')} style={{
-                  background: '#1a1a1a', border: '1px solid var(--line-2)',
+                  background: 'var(--surface-2)', border: '1px solid var(--line-2)',
                   borderRadius: '12px', padding: '6px 14px',
                   color: 'var(--text-3)', fontSize: '12px', cursor: 'pointer',
                 }}>
@@ -353,7 +354,7 @@ export default function AdminPanel({ onClose }) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '10px',
                   background: isSelected ? 'var(--surface-2)' : 'var(--bg-2)',
-                  border: `1px solid ${isSelected ? '#c9a66b' : currentTier ? colors.border + '55' : 'var(--surface-2)'}`,
+                  border: `1px solid ${isSelected ? 'var(--accent)' : currentTier ? colors.border + '55' : 'var(--surface-2)'}`,
                   borderRadius: '10px', padding: '10px 12px',
                   transition: 'all 0.15s',
                   cursor: 'default',
@@ -369,8 +370,8 @@ export default function AdminPanel({ onClose }) {
                     }}
                     style={{
                       width: '28px', height: '28px', borderRadius: '7px', flexShrink: 0,
-                      border: `2px solid ${isSelected ? '#c9a66b' : 'var(--text-3)'}`,
-                      background: isSelected ? '#c9a66b' : 'transparent',
+                      border: `2px solid ${isSelected ? 'var(--accent)' : 'var(--text-3)'}`,
+                      background: isSelected ? 'var(--accent)' : 'transparent',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       cursor: 'pointer',
                     }}
@@ -381,7 +382,7 @@ export default function AdminPanel({ onClose }) {
 
                 {/* Skin + hero name */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ color: '#fff', fontSize: '13px', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <p style={{ color: 'var(--text)', fontSize: '13px', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {skinName}
                   </p>
                   <p style={{ color: 'var(--text-3)', fontSize: '11px', margin: 0 }}>{heroName}</p>
