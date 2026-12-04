@@ -159,7 +159,7 @@ export async function signUp(phone, password, name) {
   })
   if (error) throw error
   if (!data.session) {
-    throw new Error('Account created, but sign-in is waiting for email confirmation. Turn off "Confirm email" in Supabase (see setup steps), then log in.')
+    throw new Error('Your account was created. Please try logging in again in a minute.')
   }
   await refreshWallet()
 }

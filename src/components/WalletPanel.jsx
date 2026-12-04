@@ -174,7 +174,7 @@ function AddMoney({ phone, code }) {
   }
 
   if (!UPI_ID) {
-    return <div style={section}><p style={{ margin: 0, color: C.text2, fontSize: '13px' }}>Adding money isn’t set up yet. (Admin: set VITE_UPI_ID in Vercel.)</p></div>
+    return <div style={section}><p style={{ margin: 0, color: C.text2, fontSize: '13px' }}>Adding money isn’t available right now. Please message us on WhatsApp.</p></div>
   }
 
   const message = [
