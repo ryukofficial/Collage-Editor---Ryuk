@@ -171,6 +171,7 @@ export async function logIn(phone, password) {
 export async function logOut() {
   const sb = await client()
   await sb.auth.signOut()
+  try { sessionStorage.removeItem('admin-opened') } catch { /* ignore */ }
   setState({ user: null, phone: '', balance: null, admin: false })
 }
 

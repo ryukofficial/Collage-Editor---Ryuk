@@ -113,6 +113,13 @@ export default function App() {
   const prevCount = useRef(count)
   useEffect(() => { if (count > prevCount.current && screen === 'home') setScreen('editor'); prevCount.current = count }, [count, screen])
 
+  // the admin goes straight to the admin panel after logging in (once per visit)
+  useEffect(() => {
+    if (!wallet.admin) return
+    try { if (sessionStorage.getItem('admin-opened')) return; sessionStorage.setItem('admin-opened', '1') } catch { /* private mode: still open it */ }
+    setSheets(s => (s.some(x => x.k === 'admin') ? s : [...s.filter(x => x.k !== 'wallet'), { k: 'admin' }]))
+  }, [wallet.admin])
+
   const upload = async files => {
     if (!files.length) return
     const t = toast.loading('Adding pictures…')
