@@ -81,12 +81,14 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
           </button>
 
           <section className="rg">
-            <div className="rg-card">
-              <span className="rg-badge">OUR STORE</span>
-              <div className="rg-title">Ryuk Games</div>
-              <div className="rg-sub">MLBB Diamonds, Weekly Pass and game top-ups, delivered straight to your game ID.</div>
-              <a className="rg-btn" href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">Visit Ryuk Games</a>
-            </div>
+            <a className="rg-card" href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">
+              <img className="rg-gem" src="/rg/diamond.webp" alt="" width="128" height="128" />
+              <img className="rg-gem rg-gem2" src="/rg/diamond.webp" alt="" width="128" height="128" />
+              <span className="rg-brand"><img src="/rg/logo-mark.svg" alt="" width="22" height="22" /> RYUK GAMES</span>
+              <span className="rg-title">MLBB Diamonds<br /><span>in seconds.</span></span>
+              <span className="rg-sub">Instant top-ups for MLBB, Magic Chess and more. Pay by UPI.</span>
+              <span className="rg-btn">Visit Ryuk Games</span>
+            </a>
             {banners.length > 0 && <StoreBanners items={banners} />}
             <div className="rg-deals">
               <div className="rg-head"><span>Ryuk Games deals</span><a href={RYUK_GAMES_URL} target="_blank" rel="noopener noreferrer">See all <ChevronRight size={14} /></a></div>

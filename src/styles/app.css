@@ -397,11 +397,16 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .skin-grid.compact .skin-check svg { width: 11px; height: 11px; }
 /* Ryuk Games on the home page */
 .rg { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
-.rg-card { border-radius: 16px; padding: 16px; background: var(--navy); color: #fff; border: 1px solid rgba(255,255,255,.06); }
-.rg-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #9fbcff; background: rgba(47,107,255,.18); border-radius: 999px; padding: 4px 10px; }
-.rg-title { font: 800 20px var(--font-display, inherit); margin-top: 8px; letter-spacing: -.01em; }
-.rg-sub { font-size: 13px; color: #aab3c5; margin-top: 4px; line-height: 1.5; }
-.rg-btn { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 14px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.rg-card { position: relative; overflow: hidden; display: block; border-radius: 18px; padding: 16px 16px 16px; color: #fff; text-decoration: none;
+  background: radial-gradient(120% 90% at 0% 100%, rgba(255, 46, 85, .55), transparent 55%), linear-gradient(135deg, #2a1466 0%, #4a1fb8 55%, #6a2bd9 100%); }
+.rg-brand { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+.rg-brand img { border-radius: 6px; }
+.rg-title { position: relative; display: block; font: 800 26px/1.08 var(--font-display, inherit); letter-spacing: -.02em; margin-top: 12px; }
+.rg-title span { color: #ff3d63; }
+.rg-sub { position: relative; display: block; font-size: 13px; color: #e4dcff; margin-top: 8px; line-height: 1.5; max-width: 260px; }
+.rg-btn { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 14px; border-radius: 12px; background: #fff; color: #2a1466; font-weight: 800; }
+.rg-gem { position: absolute; width: 74px; height: 74px; right: 14px; top: 14px; transform: rotate(8deg); filter: drop-shadow(0 6px 12px rgba(0,0,0,.25)); }
+.rg-gem2 { width: 40px; height: 40px; right: 70px; top: 92px; transform: rotate(-12deg); opacity: .9; }
 .rg-deals { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); padding: 14px; }
 .rg-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
 .rg-head a { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }

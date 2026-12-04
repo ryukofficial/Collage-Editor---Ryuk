@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ryuk Games">
+  <defs>
+    <linearGradient id="rg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF2E55"/>
+      <stop offset="1" stop-color="#B80F33"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#rg-bg)"/>
+  <!-- R: stem + faceted gem bowl + kick leg -->
+  <path d="M17 14h8v36h-8z" fill="#fff"/>
+  <path d="M25 14h12l9 9-9 9H25z" fill="#fff"/>
+  <path d="M37 14l9 9H33z" fill="#FFD1DA"/>
+  <path d="M33 23h13l-9 9z" fill="#FFB3C2"/>
+  <path d="M30 32h9l10 18h-9z" fill="#fff"/>
+</svg>
