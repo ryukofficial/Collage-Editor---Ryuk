@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { X, RefreshCw, Copy, Check, Eye, EyeOff, Download, Receipt, Plus, Crown, ScanSearch } from 'lucide-react'
+import { X, ArrowLeft, RefreshCw, Copy, Check, Eye, EyeOff, Download, Receipt, Plus, Crown, ScanSearch } from 'lucide-react'
 import QRCode from 'qrcode'
 import {
   useWallet, walletEnabled, signUp, logIn, refreshWallet, walletHistory,
@@ -588,16 +588,15 @@ export default function WalletPanel({ onClose, reason, onOpen }) {
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 350, background: 'rgba(14,18,32,0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
-      onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      className="wallet-page"
     >
-      <div style={{ background: C.bg, borderRadius: '26px 26px 0 0', border: `1px solid ${C.border}`, borderBottom: 'none', width: '100%', maxWidth: '520px', maxHeight: '90dvh', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: `1px solid ${C.divider}`, flexShrink: 0 }}>
-          <p style={{ margin: 0, color: C.text, fontSize: '16px', fontWeight: 700 }}>Wallet</p>
-          <button type="button" onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: C.text3, cursor: 'pointer', display: 'flex' }}><X size={20} /></button>
-        </div>
+      <div className="wallet-page-inner">
+        <header className="wallet-bar">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Back"><ArrowLeft size={20} /></button>
+          <p className="wallet-bar-t">Wallet</p>
+        </header>
 
-        <div style={{ overflowY: 'auto', padding: '14px 16px 24px' }}>
+        <div className="wallet-page-body">
           {!walletEnabled && (
             <div style={section}>
               <p style={{ margin: 0, color: C.text2, fontSize: '13px', lineHeight: 1.5 }}>
