@@ -7,7 +7,7 @@ import toast from 'react-hot-toast'
 import { Sheet, Spinner, Progress, StayNote } from '../ui/Sheet.jsx'
 import { useCollage, collagePayKey } from '../lib/store.js'
 import { planExport } from './exporter.js'
-import { useWallet, walletEnabled, walletError, chargeProExport, exportPrice } from '../lib/wallet.js'
+import { useWallet, walletEnabled, walletError, chargeProExport, exportPrice, usePlan, activePlan } from '../lib/wallet.js'
 import { addExport, makeThumb } from '../lib/projects.js'
 
 const fmtMP = (w, h) => `${w.toLocaleString()} × ${h.toLocaleString()} px · ${(w * h / 1e6).toFixed(1)} MP`
@@ -33,7 +33,10 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
   // this collage was paid for in the last 30 minutes: only a bigger collage costs more
   const recent = payKey && paidRecently.get(payKey)
   const again = recent && Date.now() - recent.at < 30 * 60e3
-  const due = again ? Math.max(0, price - exportPrice(recent.skins)) : price
+  const fullDue = again ? Math.max(0, price - exportPrice(recent.skins)) : price
+  // Premium: free · Basic: half (the server charges, then gives half back)
+  const myPlan = activePlan(usePlan())
+  const due = myPlan === 'premium' ? 0 : myPlan === 'basic' ? Math.ceil(fullDue / 2) : fullDue
   const wallet = useWallet()
   const [look, setLook] = useState(() => pref('ryuk_export_look', 'free'))
   const [hd, setHd] = useState(() => pref('ryuk_hd_upscale', '1') !== '0')
@@ -65,7 +68,7 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
     setError('')
     if (paid && walletEnabled) {
       if (!wallet.user) { onOpenWallet(`Ryuk exports cost ₹${price}. Log in or create an account first.`); return }
-      if ((wallet.balance ?? 0) < due) { onOpenWallet(`This Ryuk export costs ₹${due}. Add money to your wallet first.`); return }
+      if (myPlan !== 'premium' && (wallet.balance ?? 0) < fullDue) { onOpenWallet(`This Ryuk export needs ₹${fullDue} in your wallet${myPlan === 'basic' ? ` (half comes back with Basic)` : ''}. Add money first.`); return }
     }
     setPhase('working')
     skipHd.current = false
@@ -161,7 +164,7 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
       footer={
         phase === 'options' ? (
           <button className="btn btn-primary btn-lg btn-block" onClick={start} disabled={!items.length}>
-            {paid && walletEnabled ? <><Lock size={17} /> Export · {due ? `₹${due}` : 'already paid'}</> : <><Download size={18} /> Export PNG</>}
+            {paid && walletEnabled ? <><Lock size={17} /> Export · {myPlan === 'premium' ? 'free with Premium' : due ? `₹${due}` : 'already paid'}</> : <><Download size={18} /> Export PNG</>}
           </button>
         ) : phase === 'working' ? (
           <div className="row">

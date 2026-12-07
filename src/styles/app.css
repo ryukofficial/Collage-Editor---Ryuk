@@ -476,3 +476,44 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .wal-prices { font-size: 11.5px; color: var(--text-3); margin: 0 4px 14px; line-height: 1.45; }
 .wal-head { display: flex; align-items: baseline; justify-content: space-between; margin: 10px 2px 8px; font-size: 14px; font-weight: 700; }
 .wal-head button { font-size: 12.5px; font-weight: 700; color: var(--accent); padding: 4px; }
+
+/* ── plans ────────────────────────────────────────────────────────────────── */
+.plans-screen { background: #f8f9fc; overflow-y: auto; }
+.plans-body { width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 18px calc(36px + var(--safe-b)); }
+.plans-top { margin-bottom: 8px; }
+.plans-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 10px 0 22px; }
+.plans-title { font: 700 30px/1.15 var(--font-display); letter-spacing: -0.02em; }
+.plans-lead { color: var(--text-3); font-size: 14px; margin-top: 8px; }
+.plans-toggle { display: flex; gap: 8px; }
+.plans-toggle button { height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--accent); background: #e9efff; }
+.plans-toggle button.on { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(47, 107, 255, 0.3); }
+.plans-current { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: var(--r-lg); background: #e9f8f1; border: 1px solid #b6e6d2; color: #0b6b4f; margin-bottom: 14px; font-size: 13px; }
+.plans-current b { font-size: 14.5px; }
+.plans-current.warn { background: #fff8e6; border-color: #f3d58a; color: #7a5000; }
+.plans-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+@media (min-width: 820px) { .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .plan-card.featured { margin-top: 0; transform: translateY(-6px); } }
+.plan-card { position: relative; background: #fff; border-radius: 22px; padding: 26px 24px 24px; border-top: 4px solid var(--accent); box-shadow: 0 1px 2px rgba(17, 20, 24, 0.04), 0 14px 40px rgba(17, 20, 24, 0.06); }
+.plan-name { font-weight: 600; font-size: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.plan-card.featured .plan-name { color: var(--text); }
+.plan-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #e9efff; color: var(--accent); }
+.plan-price { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; }
+.plan-amount { font: 700 44px/1 var(--font-display); letter-spacing: -0.03em; color: var(--text); }
+.plan-card.featured .plan-amount { color: var(--accent); }
+.plan-per { color: var(--text-3); font-size: 16px; }
+.plan-save { font-size: 12px; font-weight: 700; color: var(--green); margin-top: 6px; }
+.plan-line { height: 1px; background: var(--line); margin: 20px 0 18px; }
+.plan-perks { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 14px; }
+.plan-perks li { display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: var(--text-2); }
+.plan-check { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #e9efff; color: var(--accent); flex-shrink: 0; }
+.plan-btn { width: 100%; height: 48px; border-radius: 999px; font-weight: 700; font-size: 14.5px; background: #eef2ff; color: var(--accent); }
+.plan-btn.solid { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(47, 107, 255, 0.3); }
+.plan-btn:disabled { opacity: 0.75; cursor: default; }
+.plans-devices { margin-top: 26px; background: #fff; border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+.plans-devices h2 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.plans-devices p { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+.plan-device { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--text-2); }
+.plan-device:first-of-type { border-top: none; }
+.plan-device b { display: block; font-size: 14px; color: var(--text); }
+.plan-device span span { font-size: 12px; color: var(--text-3); }
+.plans-fine { text-align: center; font-size: 12px; color: var(--text-3); margin-top: 22px; }
+.wal-plan { background: rgba(255,255,255,.12); color: #fff; }

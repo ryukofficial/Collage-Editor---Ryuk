@@ -2,7 +2,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import toast from 'react-hot-toast'
-import { X, LogOut, FolderOpen, Contact, Wallet, Shield, PlusSquare, MessageCircle, Store, Gem, Scissors } from 'lucide-react'
+import { X, LogOut, Crown, FolderOpen, Contact, Wallet, Shield, PlusSquare, MessageCircle, Store, Gem, Scissors } from 'lucide-react'
 import Home from './Home.jsx'
 import { useBack, Spinner } from './ui/Sheet.jsx'
 import { useCollage } from './lib/store.js'
@@ -25,6 +25,7 @@ const CutSheet = lazy(() => import('./editor/ToolsSheets.jsx').then(m => ({ defa
 const WalletPanel = lazy(() => import('./components/WalletPanel.jsx'))
 const AddSkinPanel = lazy(() => import('./components/AddSkinPanel.jsx'))
 const UsersPanel = lazy(() => import('./components/UsersPanel.jsx'))
+const PlansPage = lazy(() => import('./components/PlansPage.jsx'))
 const RyukProfile = lazy(() => import('./components/RyukProfile/RyukProfile.jsx'))
 
 // the older panels draw themselves; this adds the phone back button
@@ -56,6 +57,7 @@ function Drawer({ onClose, open, admin }) {
           <div className="divider" />
           <Item icon={MessageCircle} title="Contact developer" sub="Chat on WhatsApp" href="https://wa.me/+918453899194" color="#8fb58f" />
           <Item icon={Store} title="Buy MLBB accounts" sub="WhatsApp channel" href="https://www.whatsapp.com/channel/0029Vb7BZhZ7oQhVBdxFo73a" color="#8fb58f" />
+          {walletEnabled && <Item icon={Crown} title="Plans" sub="Unlimited Auto Collage & exports" onClick={() => go('plans')} color="#7b4dff" />}
           <Item icon={Gem} title="Recharge diamonds" sub="ryukgames.com" href="https://ryukgames.com" color="#d99a12" />
           {walletEnabled && wallet.user && (
             <>
@@ -169,9 +171,10 @@ export default function App() {
       case 'background': return <BackgroundSheet key={i} onClose={close} />
       case 'banner': return <BannerSheet key={i} onClose={close} onRyukProfile={() => open('profile')} />
       case 'cut': return <CutSheet key={i} onClose={close} onAdded={goEditor} />
-      case 'wallet': return <Legacy key={i} onClose={close}><WalletPanel onClose={close} reason={a} /></Legacy>
+      case 'wallet': return <Legacy key={i} onClose={close}><WalletPanel onClose={close} reason={a} onOpen={k => { close(); setTimeout(() => open(k), 60) }} /></Legacy>
       case 'admin': return <Legacy key={i} onClose={close}><UsersPanel onClose={close} /></Legacy>
       case 'users': return <Legacy key={i} onClose={close}><UsersPanel onClose={close} /></Legacy>
+      case 'plans': return <Legacy key={i} onClose={close}><PlansPage onClose={close} open={open} /></Legacy>
       case 'addskin': return <Legacy key={i} onClose={close}><AddSkinPanel onClose={close} /></Legacy>
       case 'profile': return <Legacy key={i} onClose={close}><RyukProfile onClose={close} onOpenWallet={toWallet} /></Legacy>
       default: return null

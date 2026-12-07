@@ -49,8 +49,8 @@ async function client() {
     _client.auth.onAuthStateChange((_event, session) => {
       setState({ user: session?.user || null })
       // (Supabase asks not to call it again from inside this callback, hence the timeout)
-      if (session?.user) setTimeout(() => { refreshWallet().catch(() => {}) }, 0)
-      else setState({ balance: null, phone: '', admin: false })
+      if (session?.user) setTimeout(() => { refreshWallet().catch(() => {}); refreshPlan().catch(() => {}) }, 0)
+      else { setState({ balance: null, phone: '', admin: false }); setPlan({ loaded: true, plan: null, endsAt: null, deviceOk: false, devices: [] }) }
     })
   }
   return _client
@@ -133,6 +133,7 @@ const MESSAGES = {
   unknown_order:        'That payment could not be found.',
   amount_mismatch:      'The amount paid does not match. Contact us on WhatsApp.',
   payment_failed:       'The payment could not be started. Please try again.',
+  device_change_limit:  'You can change a device once a week. Try again later or contact us.',
 }
 export function walletError(err) {
   const msg = `${err?.code || ''} ${err?.message || (typeof err === 'string' ? err : '')}`
@@ -248,15 +249,15 @@ export const PRO_EXPORT_PRICE = 20          // the lowest Ryuk export price (see
 // charge; rescans within 30 minutes only pay the difference)
 export const autoCollagePrice = n => (n <= 0 ? 0 : n <= 200 ? 10 : Math.min(40, 10 + 5 * Math.ceil((n - 200) / 100)))
 const newReq = () => (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '')
-export const chargeAutoCollage = found => chargeOnce('scan-charge', { found, req: newReq() }, 'Auto Collage')
+export const chargeAutoCollage = found => chargeOnce('scan-charge', { found, req: newReq(), device: deviceId() }, 'Auto Collage')
 // Ryuk export price for a collage of n skins (the server works out the real
 // charge; the same collage again within 30 minutes only pays the difference)
 export const exportPrice = n => (n <= 0 ? 0 : n <= 200 ? 20 : Math.min(60, 20 + 10 * Math.ceil((n - 200) / 100)))
-export const chargeProExport = (skins, collage) => chargeOnce('pro-export-charge', { skins, collage, req: newReq() }, 'Export for editing')
+export const chargeProExport = (skins, collage) => chargeOnce('pro-export-charge', { skins, collage, req: newReq(), device: deviceId() }, 'Export for editing')
 
 // ── Paid Ryuk Profile HD export (₹10) ────────────────────────────────────────
 export const PROFILE_EXPORT_PRICE = 10          // shown in the app; the real price is in the database
-export const chargeProfileExport = () => chargeOnce('profile-export', {}, null)
+export const chargeProfileExport = () => chargeOnce('profile-export', { req: newReq(), device: deviceId() }, null)
 
 // ── Add money with Cashfree (UPI, cards, net banking) ───────────────────────
 // Switched on by VITE_CASHFREE=1 in Vercel once the server keys are set.
@@ -332,3 +333,51 @@ export const PAYTM_MAX = 10000
 export const paytmCreate = amount => api('paytm', { json: { action: 'create', amount } })
 export const paytmCheck = orderId => api('paytm', { json: { action: 'check', orderId } })
 export const paytmAdmin = (action, extra = {}) => api('paytm', { json: { action, ...extra } })
+
+// ── Plans: Basic / Premium, weekly or monthly, on up to 2 devices ───────────
+// Prices shown here; the server (supabase/plans.sql) decides what is charged.
+export const PLANS = {
+  basic:   { name: 'Basic',   week: 299, month: 999,  perks: ['Unlimited Auto Collage', '50% off Ryuk exports', '50% off Ryuk Profile HD', 'Free PNG export', 'Use on 2 devices'] },
+  premium: { name: 'Premium', week: 599, month: 1499, perks: ['Unlimited Auto Collage', 'Unlimited Ryuk exports', 'Unlimited Ryuk Profile HD', 'Free PNG export', 'Use on 2 devices'] },
+}
+// a random id for this browser, kept on the phone; the server allows 2 per plan
+export function deviceId() {
+  try {
+    let id = localStorage.getItem('rc-device')
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(id || '')) {
+      id = (crypto.randomUUID?.() || `${Date.now()}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9]/g, '')
+      localStorage.setItem('rc-device', id)
+    }
+    return id
+  } catch { return '' }
+}
+let planState = { loaded: false, plan: null, endsAt: null, deviceOk: false, devices: [], canRemove: false }
+const planListeners = new Set()
+const setPlan = patch => { planState = { ...planState, ...patch }; planListeners.forEach(f => f(planState)) }
+export async function refreshPlan() {
+  if (!state.user) { setPlan({ loaded: true, plan: null, endsAt: null, deviceOk: false, devices: [] }); return planState }
+  try {
+    const d = await api('plans', { json: { action: 'status', device: deviceId() } })
+    setPlan({ loaded: true, plan: d.plan, endsAt: d.endsAt, deviceOk: !!d.deviceOk, devices: d.devices || [], canRemove: !!d.canRemove })
+  } catch { setPlan({ loaded: true }) }
+  return planState
+}
+export async function buyPlan(plan, period) {
+  const d = await api('plans', { json: { action: 'buy', plan, period, device: deviceId() } })
+  if (d.balance != null) setState({ balance: d.balance })
+  await refreshPlan()
+  return d
+}
+export const removePlanDevice = id => api('plans', { json: { action: 'remove', deviceId: id, device: deviceId() } }).then(refreshPlan)
+export const adminPlan = (action, extra) => api('plans', { json: { action, ...extra } })
+// the plan that works on THIS device right now ('basic' | 'premium' | null)
+export const activePlan = p => (p.plan && p.deviceOk && Date.parse(p.endsAt) > Date.now() ? p.plan : null)
+export function usePlan() {
+  const [p, set] = useState(planState)
+  useEffect(() => {
+    planListeners.add(set)
+    if (!planState.loaded) refreshPlan()
+    return () => planListeners.delete(set)
+  }, [])
+  return p
+}

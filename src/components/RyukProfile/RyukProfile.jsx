@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { loadImage, extractPieces, defaultLayout, render, hitTest, toBlob, pinAll } from './ryukProfileEngine'
-import { useWallet, walletEnabled, walletError, chargeProfileExport, PROFILE_EXPORT_PRICE } from '../../lib/wallet.js'
+import { useWallet, walletEnabled, walletError, chargeProfileExport, PROFILE_EXPORT_PRICE, usePlan, activePlan } from '../../lib/wallet.js'
 import './RyukProfile.css'
 import { StayNote } from '../../ui/Sheet.jsx'
 
@@ -79,7 +79,10 @@ export default function RyukProfile({ onClose, onOpenWallet = () => {} }) {
   const hadCoa = useRef(false)
 
   const paid = walletEnabled
-  const price = PROFILE_EXPORT_PRICE
+  const myPlan = activePlan(usePlan())
+  const fullPrice = PROFILE_EXPORT_PRICE
+  // Premium: free · Basic: half (charged, then half given back)
+  const price = myPlan === 'premium' ? 0 : myPlan === 'basic' ? Math.ceil(fullPrice / 2) : fullPrice
 
   // free the little upload previews when leaving
   const thumbsRef = useRef(thumbs)
@@ -331,7 +334,7 @@ export default function RyukProfile({ onClose, onOpenWallet = () => {} }) {
     setMsg('')
     if (paid) {
       if (!wallet.user) { onOpenWallet(`HD export costs ₹${price}. Log in or create an account first — your pictures stay here.`); return }
-      if ((wallet.balance ?? 0) < price) { onOpenWallet(`HD export costs ₹${price}. Add money to your wallet first — your pictures stay here.`); return }
+      if (myPlan !== 'premium' && (wallet.balance ?? 0) < fullPrice) { onOpenWallet(`HD export costs ₹${price}. Add money to your wallet first — your pictures stay here.`); return }
       if (!confirmPay) { setConfirmPay(true); return }
     }
     setConfirmPay(false)
@@ -355,7 +358,7 @@ export default function RyukProfile({ onClose, onOpenWallet = () => {} }) {
 
   const effCount = pieces?.effects?.length || 0
   const itemCount = pieces?.extras?.length || 0
-  const hdLabel = paid ? (confirmPay ? `Pay ₹${price} & download HD` : `HD export · ₹${price}`) : 'HD export'
+  const hdLabel = paid ? (myPlan === 'premium' ? 'HD export · free with Premium' : confirmPay ? `Pay ₹${price} & download HD` : `HD export · ₹${price}`) : 'HD export'
 
   return (
     <div className="rp" role="dialog" aria-label="Ryuk Profile">
