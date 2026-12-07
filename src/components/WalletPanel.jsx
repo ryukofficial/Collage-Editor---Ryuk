@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { X, RefreshCw, Copy, Check, Eye, EyeOff, Download, Receipt } from 'lucide-react'
+import { X, RefreshCw, Copy, Check, Eye, EyeOff, Download, Receipt, Plus, Crown, ScanSearch } from 'lucide-react'
 import QRCode from 'qrcode'
 import {
   useWallet, walletEnabled, signUp, logIn, refreshWallet, walletHistory,
@@ -411,6 +411,43 @@ function CashfreeTopUp({ onManual }) {
 
 // ── Activity list ────────────────────────────────────────────────────────────
 const TITLES = { topup: 'Money added', charge: 'Auto Collage scan', refund: 'Refund · nothing found' }
+// Current plan, shown under the balance
+function PlanCard({ plan, onOpen }) {
+  const owned = plan.plan && Date.parse(plan.endsAt) > Date.now() ? plan.plan : null
+  const here = activePlan(plan)
+  const go = () => onOpen?.('plans')
+  if (!owned) {
+    return (
+      <div className="wal-plan-card free">
+        <div className="wal-plan-top">
+          <span className="wal-plan-chip">Current plan</span>
+          <b>Free · pay per use</b>
+        </div>
+        <p>Auto Collage from ₹{AUTO_COLLAGE_PRICE} when you add skins · Ryuk exports from ₹20 · PNG always free</p>
+        {onOpen && <button type="button" className="wal-plan-btn" onClick={go}><Crown size={16} /> Go unlimited · from ₹299/week</button>}
+      </div>
+    )
+  }
+  const total = 86400e3 * (Date.parse(plan.endsAt) - Date.now() > 8 * 86400e3 ? 30 : 7)
+  const left = Math.max(0, Date.parse(plan.endsAt) - Date.now())
+  const days = Math.ceil(left / 86400e3)
+  return (
+    <div className={`wal-plan-card ${owned}`}>
+      <div className="wal-plan-top">
+        <span className="wal-plan-chip">Current plan</span>
+        <b><Crown size={16} /> {PLANS[owned].name}</b>
+        <span className="wal-plan-days">{days} day{days === 1 ? '' : 's'} left</span>
+      </div>
+      <div className="wal-plan-bar"><i style={{ width: `${Math.max(4, Math.min(100, (left / total) * 100))}%` }} /></div>
+      <p>{here
+        ? (owned === 'premium' ? 'Auto Collage, Ryuk exports and Profile HD are free on this device.' : 'Auto Collage is free and exports are half price on this device.')
+        : 'This device is not one of your 2 plan devices — you pay as usual here.'}
+        {' '}Ends {new Date(plan.endsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {plan.devices?.length || 0} of 2 devices</p>
+      {onOpen && <button type="button" className="wal-plan-btn" onClick={go}>{days <= 2 ? 'Renew plan' : 'Manage plan'}</button>}
+    </div>
+  )
+}
+
 function History({ data }) {
   if (!data) return <p style={{ color: C.text3, fontSize: '13px', margin: '4px 0 12px' }}>Loading…</p>
   if (!data.length) return (
@@ -420,19 +457,29 @@ function History({ data }) {
       <span>Money you add and things you pay for will show up here.</span>
     </div>
   )
+  const title = x => (/^(Basic|Premium) plan/.test(x.note || '') || x.note === 'Export for editing' || x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' || x.note === 'Paytm UPI top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin'))
+  const icon = x => {
+    const n = (x.note || '') + ' ' + (x.kind || '')
+    if (x.amount > 0) return [Plus, 'in']
+    if (/plan/i.test(n)) return [Crown, 'plan']
+    if (/export|profile/i.test(n)) return [Download, 'out']
+    return [ScanSearch, 'out']
+  }
   return (
-    <div style={{ ...section, padding: '4px 14px' }}>
-      {data.map((x, i) => (
-        <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', borderTop: i ? `1px solid ${C.divider}` : 'none' }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{/^(Basic|Premium) plan/.test(x.note || '') || x.note === 'Export for editing' || x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' || x.note === 'Paytm UPI top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
-            <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '11px' }}>{when(x.created_at)}</p>
+    <div className="wal-list">
+      {data.map(x => {
+        const [I, tone] = icon(x)
+        return (
+          <div key={x.id} className="wal-row">
+            <span className={`wal-ico ${tone}`}><I size={16} /></span>
+            <span className="grow">
+              <b>{title(x)}</b>
+              <span>{when(x.created_at)}</span>
+            </span>
+            <span className={`wal-amt${x.amount > 0 ? ' in' : ''}`}>{x.amount < 0 ? '−' : '+'}{rupees(Math.abs(x.amount))}</span>
           </div>
-          <span style={{ color: x.amount < 0 ? C.text2 : C.green, fontSize: '14px', fontWeight: 700, flexShrink: 0 }}>
-            {x.amount < 0 ? '−' : '+'}{rupees(Math.abs(x.amount))}
-          </span>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -569,12 +616,10 @@ export default function WalletPanel({ onClose, reason, onOpen }) {
                 <div className="wal-k">Wallet balance</div>
                 <div className="wal-v">{w.balance == null ? '…' : rupees(w.balance)}</div>
                 <div className="wal-sub">+91 {w.phone} · code {walletCode(w.user)}</div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {!adding && <button type="button" className="wal-add" onClick={() => setShowAdd(true)}>+ Add money</button>}
-                  {onOpen && <button type="button" className="wal-add wal-plan" onClick={() => onOpen('plans')}>{plan.plan && Date.parse(plan.endsAt) > Date.now() ? `${PLANS[plan.plan].name} plan · ${Math.max(0, Math.ceil((Date.parse(plan.endsAt) - Date.now()) / 86400e3))}d left` : 'See plans'}</button>}
-                </div>
+                {!adding && <button type="button" className="wal-add" onClick={() => setShowAdd(true)}><Plus size={17} /> Add money</button>}
               </div>
-              <p className="wal-prices">{activePlan(plan) === 'premium' ? 'Premium: Auto Collage and all exports are free on this device.' : activePlan(plan) === 'basic' ? 'Basic: Auto Collage is free and exports are half price on this device.' : `Auto Collage from ₹${AUTO_COLLAGE_PRICE}, only when skins are added · Ryuk exports from ₹20`}</p>
+
+              <PlanCard plan={plan} onOpen={onOpen} />
 
               {reason && <div className="note warn" style={{ marginBottom: 12 }}>{reason}</div>}
 
