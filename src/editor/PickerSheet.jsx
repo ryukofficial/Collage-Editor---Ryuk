@@ -178,7 +178,7 @@ export default function PickerSheet({ onClose, startTab = 'heroes' }) {
       {ready && tab === 'search' && (
         <>
           <div className="search" style={{ marginBottom: 14 }}><Search size={17} /><input className="field" autoFocus placeholder="Hero or skin name, e.g. gusion cosmic" value={q} onChange={e => setQ(e.target.value)} /></div>
-          {q.trim() && !found.length && <p className="muted small" style={{ textAlign: 'center', padding: 30 }}>Nothing found.</p>}
+          {q.trim() && !found.length && <div className="empty" style={{ margin: 16 }}><b>No skin or hero called “{q.trim()}”</b><span>Check the spelling, or try just the hero name.</span></div>}
           <Grid list={found} picked={picked} toggle={toggle} />
         </>
       )}

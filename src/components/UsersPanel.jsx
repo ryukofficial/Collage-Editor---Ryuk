@@ -1,6 +1,6 @@
 // Admin → Users: everyone who signed up, their wallets and activity.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Search, RefreshCw, ChevronRight, Phone } from 'lucide-react'
+import { ArrowLeft, Search, RefreshCw, ChevronRight, Phone, Users, Receipt, IndianRupee } from 'lucide-react'
 import { adminUsers, adminUser, adminAdjustBalance, walletError, paytmEnabled, paytmAdmin } from '../lib/wallet.js'
 import { Spinner } from '../ui/Sheet.jsx'
 
@@ -102,7 +102,7 @@ export default function UsersPanel({ onClose }) {
                   <ChevronRight size={16} className="muted" />
                 </button>
               ))}
-              {!list.length && <p className="small muted" style={{ padding: 20, textAlign: 'center' }}>No users found.</p>}
+              {!list.length && <div className="empty" style={{ border: 'none', margin: 0 }}><span className="empty-icon"><Users size={22} /></span><b>{q || f !== 'all' ? 'No one matches' : 'No users yet'}</b><span>{q || f !== 'all' ? 'Try another name, number or filter.' : 'People who create an account will show up here.'}</span></div>}
             </div>
             {list.length > 300 && <p className="small muted" style={{ marginTop: 8, textAlign: 'center' }}>Showing the newest 300 — search to find others.</p>}
           </>
@@ -187,7 +187,7 @@ function UserDetail({ base, onClose, onChanged }) {
         <div className="h3" style={{ margin: '18px 0 8px' }}>Wallet history</div>
         <div className="card user-list">
           {!d ? <div className="center-fill" style={{ minHeight: 100 }}><Spinner /></div>
-            : !d.transactions.length ? <p className="small muted" style={{ padding: 20, textAlign: 'center' }}>No activity yet.</p>
+            : !d.transactions.length ? <div className="empty" style={{ border: 'none', margin: 0 }}><span className="empty-icon"><Receipt size={22} /></span><b>No wallet activity</b><span>Top-ups and payments by this user will show up here.</span></div>
             : d.transactions.map(t => (
               <div key={t.id} className="user-row" style={{ cursor: 'default' }}>
                 <span className="grow">
@@ -270,7 +270,7 @@ function PaytmCard({ users }) {
       {msg && <p className="small" style={{ marginTop: 8 }}>{msg}</p>}
 
       <div className="h3" style={{ margin: '14px 0 6px', fontSize: 14 }}>Recent top-ups</div>
-      {!orders ? <Spinner /> : !orders.length ? <p className="tiny muted">None yet.</p> : (
+      {!orders ? <Spinner /> : !orders.length ? <div className="empty" style={{ margin: 0 }}><span className="empty-icon"><IndianRupee size={22} /></span><b>No top-ups yet</b><span>When someone pays by UPI it shows here, with a Check button if it needs a look.</span></div> : (
         <div className="user-list" style={{ border: '1px solid var(--line)', borderRadius: 12 }}>
           {orders.slice(0, 15).map(o => (
             <div key={o.order_id} className="user-row" style={{ cursor: 'default', padding: '9px 12px' }}>

@@ -2,17 +2,17 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import toast from 'react-hot-toast'
-import { X, FolderOpen, Contact, Wallet, Shield, PlusSquare, MessageCircle, Store, Gem, Scissors } from 'lucide-react'
+import { X, LogOut, FolderOpen, Contact, Wallet, Shield, PlusSquare, MessageCircle, Store, Gem, Scissors } from 'lucide-react'
 import Home from './Home.jsx'
-import Editor from './editor/Editor.jsx'
 import { useBack, Spinner } from './ui/Sheet.jsx'
 import { useCollage } from './lib/store.js'
 import { startStorage, rememberVersion, cleanUnusedUploads } from './lib/projects.js'
 import { loadSkinIndex } from './lib/skins.js'
 import { addUploads } from './lib/add.js'
 import { persistStorage } from './lib/db.js'
-import { useWallet, walletEnabled, finishCashfreeReturn, walletError } from './lib/wallet.js'
+import { useWallet, walletEnabled, finishCashfreeReturn, walletError, logOut } from './lib/wallet.js'
 
+const Editor = lazy(() => import('./editor/Editor.jsx'))
 const PickerSheet = lazy(() => import('./editor/PickerSheet.jsx'))
 const AutoCollageSheet = lazy(() => import('./editor/AutoCollageSheet.jsx'))
 const ArrangeSheet = lazy(() => import('./editor/ArrangeSheet.jsx'))
@@ -57,6 +57,13 @@ function Drawer({ onClose, open, admin }) {
           <Item icon={MessageCircle} title="Contact developer" sub="Chat on WhatsApp" href="https://wa.me/+918453899194" color="#8fb58f" />
           <Item icon={Store} title="Buy MLBB accounts" sub="WhatsApp channel" href="https://www.whatsapp.com/channel/0029Vb7BZhZ7oQhVBdxFo73a" color="#8fb58f" />
           <Item icon={Gem} title="Recharge diamonds" sub="ryukgames.com" href="https://ryukgames.com" color="#d99a12" />
+          {walletEnabled && wallet.user && (
+            <>
+              <div className="divider" />
+              <Item icon={LogOut} title="Log out" sub={wallet.phone ? `+91 ${wallet.phone}` : 'This phone'} color="#c0353b"
+                onClick={() => { if (window.confirm('Log out of your account on this phone?')) { onClose(); logOut().catch(() => {}) } }} />
+            </>
+          )}
         </div>
         <div className="tiny muted" style={{ textAlign: 'center', padding: 14 }}>Ryuk Creates © {new Date().getFullYear()}</div>
       </nav>
@@ -110,6 +117,8 @@ export default function App() {
   // a new collage from Home: once skins are added, show the editor
   const prevCount = useRef(count)
   useEffect(() => { if (count > prevCount.current && screen === 'home') setScreen('editor'); prevCount.current = count }, [count, screen])
+  // get the editor ready in the background once the home page is showing
+  useEffect(() => { if (screen === 'home') { const t = setTimeout(() => import('./editor/Editor.jsx').catch(() => {}), 2500); return () => clearTimeout(t) } }, [screen])
 
   // the admin goes straight to the admin panel after logging in (once per visit)
   useEffect(() => {
@@ -175,7 +184,7 @@ export default function App() {
     <>
       {screen === 'home'
         ? <Home open={open} onContinue={goEditor} onMenu={() => setDrawer(true)} onUpload={upload} onBrand={onBrand} />
-        : <Editor open={open} onHome={() => { rememberVersion(); setScreen('home') }} />}
+        : <Suspense fallback={<div className="app"><div className="center-fill"><Spinner size={30} /></div></div>}><Editor open={open} onHome={() => { rememberVersion(); setScreen('home') }} /></Suspense>}
       {drawer && <Drawer onClose={() => setDrawer(false)} open={open} admin={wallet.admin} />}
       <Suspense fallback={<div className="sheet-backdrop"><Spinner size={30} /></div>}>
         {sheets.map(renderSheet)}
