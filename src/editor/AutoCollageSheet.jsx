@@ -11,7 +11,7 @@ import { skinsToItems } from '../lib/add.js'
 import { useCollage } from '../lib/store.js'
 import { useWallet, walletEnabled, walletError, chargeAutoCollage, AUTO_COLLAGE_PRICE, autoCollagePrice } from '../lib/wallet.js'
 
-const MAX_SHOTS = 40
+const MAX_SHOTS = 80
 let vocab = null
 let vocabAt = -1
 const getVocab = () => { if (!vocab || vocabAt !== catalogVersion) { vocab = buildVocabulary(HEROES); vocabAt = catalogVersion } return vocab }
