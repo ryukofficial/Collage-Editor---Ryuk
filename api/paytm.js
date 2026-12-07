@@ -58,6 +58,8 @@ async function isAdmin(token) {
 // Ask the checker about one top-up and add the money if every rule holds
 async function check(o) {
   if (o.status === 'paid') return { state: 'paid' }
+  // the checker reads the last 2 days of payments: older top-ups are for the admin to settle
+  if (Date.now() - Date.parse(o.created_at) > 3 * 86400e3) return { state: 'review', note: 'older than 3 days: check Paytm and add by hand if paid' }
   let d
   try { d = await dash('find', { orderId: o.order_id }, 25_000) } catch { return { state: 'checker_down' } }
   if (d.state === 'logged_out') return { state: 'checker_down' }
@@ -115,10 +117,7 @@ export default handler(['POST'], async (req, res) => {
       const d = await dash('status', body.check ? { check: true } : {}, body.check ? 25_000 : 8_000)
       send(res, 200, { reachable: true, loggedIn: d.loggedIn === true, lastOkAt: d.lastOkAt || null, loggedOutAt: d.loggedOutAt || null, lastError: d.lastError ? String(d.lastError).slice(0, 200) : null })
     } catch (e) {
-      // which key Vercel really has, without showing it: length, ends and a short fingerprint
-      const k = DASH_KEY()
-      const fp = `key in Vercel: ${k.length} chars, ${k.slice(0, 3)}…${k.slice(-3)}, sha ${crypto.createHash('sha256').update(k).digest('hex').slice(0, 8)}`
-      send(res, 200, { reachable: false, loggedIn: false, lastError: `${String(e.message).slice(0, 160)} (${fp})` })
+      send(res, 200, { reachable: false, loggedIn: false, lastError: String(e.message).slice(0, 200) })
     }
     return
   }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { X, LogOut, RefreshCw, Copy, Check, Eye, EyeOff } from 'lucide-react'
+import { X, RefreshCw, Copy, Check, Eye, EyeOff, Download, Receipt } from 'lucide-react'
 import QRCode from 'qrcode'
 import {
-  useWallet, walletEnabled, signUp, logIn, logOut, refreshWallet, walletHistory,
+  useWallet, walletEnabled, signUp, logIn, refreshWallet, walletHistory,
   AUTO_COLLAGE_PRICE, walletError, cleanPhone, UPI_ID, UPI_NAME, upiLink, whatsappLink,
   adminAdjustBalance, adminFindWallet, adminRecentAdjustments, validPhone, validName, setMyName,
   cashfreeEnabled, startCashfreeTopUp, CASHFREE_MIN, CASHFREE_MAX,
@@ -230,9 +230,34 @@ function AddMoney({ phone, code }) {
 }
 
 // ── Add money by UPI (Paytm), confirmed automatically ───────────────────────
+// Our UPI ID is a Paytm shop QR: GPay/PhonePe refuse it when opened from a website,
+// so only the Paytm app is offered by link; other apps scan the (downloaded) QR.
+const paytmLink = link => `paytmmp://cash_wallet?${link.slice(link.indexOf('?') + 1)}&featuretype=money_transfer`
+const PENDING = 'paytm-pending'
+const savePending = o => { try { o ? localStorage.setItem(PENDING, JSON.stringify({ ...o, at: Date.now() })) : localStorage.removeItem(PENDING) } catch { /* */ } }
+const loadPending = () => { try { const o = JSON.parse(localStorage.getItem(PENDING) || 'null'); return o && Date.now() - o.at < 24 * 3600e3 && /^RC[A-Z2-9]{14}$/.test(o.orderId) ? o : null } catch { return null } }
+// a shareable QR card: amount on top, QR, payment id
+async function qrCard(qr, o) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = qr })
+  const c = document.createElement('canvas'); c.width = 600; c.height = 780
+  const g = c.getContext('2d')
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 600, 780)
+  g.fillStyle = '#0e1220'; g.fillRect(0, 0, 600, 120)
+  g.fillStyle = '#ffffff'; g.font = '700 30px Inter, sans-serif'; g.textAlign = 'center'
+  g.fillText('Ryuk Creates · wallet top-up', 300, 55)
+  g.font = '800 40px Inter, sans-serif'; g.fillText(`Pay exactly ₹${o.amount}`, 300, 102)
+  g.drawImage(img, 80, 150, 440, 440)
+  g.fillStyle = '#3d444d'; g.font = '600 22px Inter, sans-serif'
+  g.fillText('Scan with any UPI app', 300, 640)
+  g.fillStyle = '#8a929c'; g.font = '500 18px Inter, sans-serif'
+  g.fillText(`Payment ID ${o.orderId}`, 300, 680)
+  g.fillText("Don't change the amount", 300, 712)
+  return new Promise(r => c.toBlob(r, 'image/png'))
+}
+
 function PaytmTopUp({ onManual }) {
   const [amount, setAmount] = useState('100')
-  const [order, setOrder] = useState(null)        // { orderId, amount, link }
+  const [order, setOrder] = useState(loadPending)   // { orderId, amount, link } — kept if the page is closed
   const [qr, setQr] = useState('')
   const [state, setStateP] = useState('')          // '' | pending | checker_down | paid
   const [busy, setBusy] = useState(false)
@@ -245,10 +270,24 @@ function PaytmTopUp({ onManual }) {
     setBusy(true); setError('')
     try {
       const o = await paytmCreate(n)
-      setOrder(o); setStateP('pending')
-      setQr(await QRCode.toDataURL(o.link, { margin: 1, width: 440, errorCorrectionLevel: 'M' }))
+      savePending(o); setOrder(o); setStateP('pending')
     } catch (err) { setError(walletError(err)) }
     setBusy(false)
+  }
+
+  useEffect(() => {
+    if (!order) return
+    QRCode.toDataURL(order.link, { margin: 1, width: 440, errorCorrectionLevel: 'M' }).then(setQr).catch(() => {})
+  }, [order?.orderId])
+
+  const downloadQr = async () => {
+    try {
+      const blob = await qrCard(qr, order)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob); a.download = `ryuk-creates-pay-${order.orderId}.png`
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+    } catch { setError('Could not save the QR. Take a screenshot instead.') }
   }
 
   // ask every 5 s for 15 minutes, while the page is open
@@ -261,7 +300,7 @@ function PaytmTopUp({ onManual }) {
       try {
         const r = await paytmCheck(order.orderId)
         if (stop) return
-        if (r.state === 'paid') { setStateP('paid'); refreshWallet().catch(() => {}); return }
+        if (r.state === 'paid') { savePending(null); setStateP('paid'); refreshWallet().catch(() => {}); return }
         setStateP(r.state)
       } catch { /* keep trying */ }
       if (tries < 180) setTimeout(tick, 5000)
@@ -283,18 +322,22 @@ function PaytmTopUp({ onManual }) {
     return (
       <div style={section}>
         <p style={{ margin: '0 0 4px', color: C.text, fontSize: '14px', fontWeight: 700 }}>Pay exactly {rupees(order.amount)}</p>
-        <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>Scan with any UPI app, or tap the button on this phone. Don't change the amount. Keep this page open — the money is added by itself.</p>
+        <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>Scan the QR, or tap Pay with Paytm on this phone. Don't change the amount. Keep this page open — the money is added by itself.</p>
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: '12px' }}>
           {qr ? <img src={qr} alt={`UPI QR to pay ${rupees(order.amount)}`} style={{ width: '210px', height: '210px', borderRadius: '10px', background: '#fff', padding: '6px', border: `1px solid ${C.border}` }} /> : <div style={{ width: 210, height: 210 }} />}
         </div>
-        <a href={order.link} style={{ ...btnPrimary, width: '100%', boxSizing: 'border-box', textDecoration: 'none' }}>Pay {rupees(order.amount)} with UPI app</a>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <button type="button" onClick={downloadQr} disabled={!qr} style={{ ...btn, flex: 1, height: '46px', gap: '6px' }}><Download size={16} /> Download QR</button>
+          <a href={paytmLink(order.link)} style={{ ...btnPrimary, flex: 1.3, height: '46px', boxSizing: 'border-box', textDecoration: 'none', background: '#00baf2', color: '#002e6e', fontWeight: 800 }}>Pay with Paytm</a>
+        </div>
+        <p style={{ margin: '8px 0 0', color: C.text3, fontSize: '11.5px', textAlign: 'center', lineHeight: 1.5 }}>Using GPay or PhonePe? Download the QR and scan it from your gallery.</p>
         <p style={{ margin: '12px 0 0', color: state === 'checker_down' ? C.amber : C.text3, fontSize: '12.5px', lineHeight: 1.5, textAlign: 'center' }}>
           {state === 'checker_down'
             ? 'Automatic check is paused right now. If you paid, your money is safe — it will be added once the payment is confirmed.'
             : 'Waiting for your payment…'}
         </p>
         <p style={{ margin: '6px 0 0', color: C.text3, fontSize: '11.5px', textAlign: 'center' }}>Payment ID {order.orderId}</p>
-        <button type="button" onClick={() => { setOrder(null); setQr(''); setStateP('') }} style={{ ...btn, width: '100%', marginTop: '10px' }}>Cancel</button>
+        <button type="button" onClick={() => { if (window.confirm('Cancel this payment? If you already paid, keep this page open instead.')) { savePending(null); setOrder(null); setQr(''); setStateP('') } }} style={{ ...btn, width: '100%', marginTop: '10px' }}>Cancel</button>
       </div>
     )
   }
@@ -366,7 +409,13 @@ function CashfreeTopUp({ onManual }) {
 const TITLES = { topup: 'Money added', charge: 'Auto Collage scan', refund: 'Refund · nothing found' }
 function History({ data }) {
   if (!data) return <p style={{ color: C.text3, fontSize: '13px', margin: '4px 0 12px' }}>Loading…</p>
-  if (!data.length) return <p style={{ color: C.text3, fontSize: '13px', margin: '4px 0 12px' }}>No activity yet.</p>
+  if (!data.length) return (
+    <div className="empty">
+      <span className="empty-icon"><Receipt size={22} /></span>
+      <b>No activity yet</b>
+      <span>Money you add and things you pay for will show up here.</span>
+    </div>
+  )
   return (
     <div style={{ ...section, padding: '4px 14px' }}>
       {data.map((x, i) => (
@@ -451,7 +500,7 @@ function AdminSection() {
       </div>
       <div style={{ ...section, padding: payments?.length ? '4px 14px' : '14px' }}>
         {!payments && <p style={{ margin: 0, color: C.text3, fontSize: '13px' }}>Loading…</p>}
-        {payments && !payments.length && <p style={{ margin: 0, color: C.text3, fontSize: '13px' }}>Nothing yet.</p>}
+        {payments && !payments.length && <div className="empty" style={{ margin: 0 }}><b>No changes yet</b><span>Money you add or remove for customers shows up here.</span></div>}
         {payments?.map((p, i) => (
           <div key={`${p.created_at}${i}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 0', borderTop: i ? `1px solid ${C.divider}` : 'none' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -535,9 +584,7 @@ export default function WalletPanel({ onClose, reason }) {
 
               {w.admin && <AdminSection />}
 
-              <button type="button" onClick={() => logOut()} style={{ ...btn, width: '100%', marginTop: '6px', color: C.text2 }}>
-                <LogOut size={15} /> Log out
-              </button>
+              
             </>
           )}
         </div>

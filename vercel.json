@@ -85,5 +85,8 @@
       "destination": "/index.html"
     }
   ],
-  "ignoreCommand": "bash scripts/ignore-build.sh"
+  "ignoreCommand": "bash scripts/ignore-build.sh",
+  "regions": [
+    "bom1"
+  ]
 }

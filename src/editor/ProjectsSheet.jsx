@@ -59,7 +59,7 @@ export default function ProjectsSheet({ onClose, onOpened }) {
               <button className="btn btn-primary" onClick={save}><Save size={16} /> Save</button>
             </div>
           )}
-          {!projects.length && <p className="small muted" style={{ textAlign: 'center', padding: 30 }}>No saved projects yet.</p>}
+          {!projects.length && <div className="empty"><span className="empty-icon"><Save size={22} /></span><b>No saved projects</b><span>Save a collage here to come back to it later, even after starting a new one.</span></div>}
           <div className="col" style={{ gap: 8 }}>
             {projects.map(p => (
               <Row key={p.id} thumb={p.thumb} title={p.name} sub={`${p.count} skins · ${when(p.savedAt)}`} onOpen={() => open({ ...p.doc, name: p.name, projectId: p.id })}>
@@ -74,7 +74,7 @@ export default function ProjectsSheet({ onClose, onOpened }) {
       {tab === 'recent' && (
         <>
           <p className="small muted" style={{ marginBottom: 12 }}><Clock size={13} style={{ verticalAlign: -2 }} /> Earlier versions, kept automatically.</p>
-          {!recent.length && <p className="small muted" style={{ textAlign: 'center', padding: 30 }}>Nothing yet.</p>}
+          {!recent.length && <div className="empty"><span className="empty-icon"><FolderOpen size={22} /></span><b>Nothing here yet</b><span>Collages you make and export are saved on this phone and show up here.</span></div>}
           <div className="col" style={{ gap: 8 }}>
             {recent.map(r => (
               <Row key={r.id} thumb={r.thumb} title={`${r.count} skins`} sub={when(r.savedAt)} onOpen={() => open(r.doc)}>
