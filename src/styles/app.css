@@ -522,3 +522,34 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .plan-promo-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); flex-shrink: 0; }
 .plan-promo-t { display: block; font: 700 16px var(--font-display); }
 .plan-promo-s { display: block; font-size: 12.5px; opacity: 0.88; margin-top: 2px; }
+
+/* wallet v2 */
+.wal-hero { background: linear-gradient(135deg, #2f6bff 0%, #5a4dff 55%, #7b4dff 100%); box-shadow: 0 16px 34px rgba(79, 77, 255, 0.3); }
+.wal-hero::after { background: rgba(255, 255, 255, 0.18); }
+.wal-hero::before { content: ''; position: absolute; left: -30px; bottom: -60px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+.wal-k, .wal-sub { color: rgba(255, 255, 255, 0.8); }
+.wal-add { display: inline-flex; align-items: center; gap: 6px; color: #3b3fd8; }
+.wal-plan-card { border-radius: var(--r-lg); padding: 14px 16px; margin: 12px 0 14px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.wal-plan-card.basic { border-top: 3px solid var(--accent); }
+.wal-plan-card.premium { border-top: 3px solid #7b4dff; background: linear-gradient(180deg, #f6f2ff, #fff 60%); }
+.wal-plan-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wal-plan-top b { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.wal-plan-card.premium .wal-plan-top b { color: #5b2ca0; }
+.wal-plan-card.basic .wal-plan-top b { color: #2348a8; }
+.wal-plan-chip { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); width: 100%; }
+.wal-plan-days { margin-left: auto; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #e9f8f1; color: #0b6b4f; }
+.wal-plan-bar { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin: 10px 0 8px; }
+.wal-plan-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2f6bff, #7b4dff); }
+.wal-plan-card p { font-size: 12.5px; line-height: 1.5; color: var(--text-3); margin: 6px 0 0; }
+.wal-plan-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; background: #eef2ff; color: var(--accent); }
+.wal-plan-card.free .wal-plan-btn { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(47, 107, 255, 0.3); }
+.wal-list { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 2px 14px; margin-bottom: 12px; }
+.wal-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.wal-row:first-child { border-top: none; }
+.wal-row b { display: block; font-size: 13.5px; font-weight: 600; }
+.wal-row .grow > span { display: block; font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+.wal-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-2); color: var(--text-2); }
+.wal-ico.in { background: #e3f5ee; color: #0b8a62; }
+.wal-ico.plan { background: #efe4ff; color: #6a35c2; }
+.wal-amt { font-weight: 800; font-size: 14px; color: var(--text); white-space: nowrap; }
+.wal-amt.in { color: #0b8a62; }
