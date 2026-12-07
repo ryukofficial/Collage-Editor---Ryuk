@@ -3,13 +3,14 @@ import { RYUK_GAMES_URL, useRyukGames } from './lib/ryukGames.js'
 import StoreBanners from './components/StoreBanners.jsx'
 import AutoCollageHowTo from './editor/AutoCollageHowTo.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight } from 'lucide-react'
+import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Crown } from 'lucide-react'
 import { useCollage } from './lib/store.js'
 import { makeThumb } from './lib/projects.js'
 import { loadThumb } from './lib/images.js'
-import { useWallet, walletEnabled, AUTO_COLLAGE_PRICE } from './lib/wallet.js'
+import { useWallet, walletEnabled, AUTO_COLLAGE_PRICE, usePlan, activePlan, PLANS } from './lib/wallet.js'
 
 export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
+  const myPlan = activePlan(usePlan())
   const { banners, weekly } = useRyukGames()
   const items = useCollage(s => s.items)
   const bg = useCollage(s => s.bg)
@@ -73,6 +74,17 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
               </button>
             ))}
           </div>
+
+          {walletEnabled && (
+            <button className="plan-promo" onClick={() => open('plans')}>
+              <span className="plan-promo-icon"><Crown size={20} /></span>
+              <span className="grow">
+                <span className="plan-promo-t">{myPlan ? `${PLANS[myPlan].name} plan is on` : 'Go unlimited'}</span>
+                <span className="plan-promo-s">{myPlan ? 'Tap to see days left and your devices' : 'Unlimited Auto Collage & exports · from ₹299/week'}</span>
+              </span>
+              <ChevronRight size={18} />
+            </button>
+          )}
 
           <button className="list-item card" style={{ marginTop: 12 }} onClick={() => open('projects')}>
             <span className="li-icon"><FolderOpen size={19} /></span>
