@@ -565,7 +565,7 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 }
 /* the home bar floats over the page, which scrolls under it */
 .topbar.float { position: absolute; top: 10px; left: 10px; right: 10px; border-radius: 22px; padding: 7px 8px 7px 8px; }
-.topbar.float + .home { padding-top: 76px; }
+.topbar.float + .home { padding-top: 4px; }
 .topbar .icon-btn, .wallet-pill { border-radius: 15px; }
 /* tinted glass (main actions) */
 .btn-primary, .hero-cta, .plans-toggle button.on, .plan-btn.solid {
@@ -638,3 +638,7 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .wallet-page-body { padding: 16px 16px calc(32px + var(--safe-b)); }
 /* home top bar: fixed in place, never scrolls away */
 .topbar.float { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; max-width: 760px; margin: 0 auto; }
+
+/* home top bar: part of the page again, scrolls away with it */
+.topbar.float { position: relative; top: auto; left: auto; right: auto; max-width: none; margin: 10px 0 12px; }
+.app .home > .topbar.float:first-child { margin-top: 6px; }

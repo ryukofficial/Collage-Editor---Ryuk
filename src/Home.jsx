@@ -36,17 +36,17 @@ export default function HomeScreen({ open, onContinue, onMenu, onUpload, onBrand
 
   return (
     <div className="app">
-      <div className="topbar float">
-        <button className="icon-btn" onClick={onMenu} aria-label="Menu"><Menu size={20} /></button>
-        <div className="brand grow" onClick={onBrand}>Ryuk <b>Creates</b></div>
-        {walletEnabled && (
-          <button className="wallet-pill" onClick={() => open('wallet')}>
-            <Wallet size={16} color="var(--accent)" />{wallet.user ? `₹${wallet.balance ?? '…'}` : 'Log in'}
-          </button>
-        )}
-      </div>
-
       <div className="home">
+        <div className="topbar float">
+          <button className="icon-btn" onClick={onMenu} aria-label="Menu"><Menu size={20} /></button>
+          <div className="brand grow" onClick={onBrand}>Ryuk <b>Creates</b></div>
+          {walletEnabled && (
+            <button className="wallet-pill" onClick={() => open('wallet')}>
+              <Wallet size={16} color="var(--accent)" />{wallet.user ? `₹${wallet.balance ?? '…'}` : 'Log in'}
+            </button>
+          )}
+        </div>
+
         <div className="home-wrap">
           {items.length > 0 && (
             <button className="card row" onClick={onContinue} style={{ width: '100%', padding: 12, marginBottom: 14, textAlign: 'left' }}>

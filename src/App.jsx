@@ -83,7 +83,12 @@ export default function App() {
   const taps = useRef({ n: 0, t: 0 })
 
   useEffect(() => {
-    startStorage().then(doc => setScreen(doc?.items?.length ? 'editor' : 'home'))
+    // after a refresh, come back to where the person was (home unless they were editing)
+    startStorage().then(doc => {
+      let last = null
+      try { last = sessionStorage.getItem('rc-screen') } catch { /* */ }
+      setScreen(last === 'editor' && doc?.items?.length ? 'editor' : 'home')
+    })
     loadSkinIndex()
     persistStorage()
     setTimeout(cleanUnusedUploads, 8000)
@@ -115,6 +120,7 @@ export default function App() {
   const open = useCallback((k, a) => setSheets(s => [...s, { k, a }]), [])
   const closeTop = useCallback(k => setSheets(s => (k ? s.filter(x => x.k !== k) : s.slice(0, -1))), [])
   const goEditor = () => setScreen('editor')
+  useEffect(() => { if (screen) try { sessionStorage.setItem('rc-screen', screen) } catch { /* */ } }, [screen])
 
   // a new collage from Home: once skins are added, show the editor
   const prevCount = useRef(count)
