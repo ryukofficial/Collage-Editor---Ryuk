@@ -9,7 +9,7 @@ import { buildVocabulary, sortByPosition } from '../scan/match.js'
 import { sortForCollage } from '../lib/skinSeries.js'
 import { skinsToItems } from '../lib/add.js'
 import { useCollage } from '../lib/store.js'
-import { useWallet, walletEnabled, walletError, chargeAutoCollage, AUTO_COLLAGE_PRICE, autoCollagePrice } from '../lib/wallet.js'
+import { useWallet, walletEnabled, walletError, chargeAutoCollage, AUTO_COLLAGE_PRICE, autoCollagePrice, usePlan, activePlan, PLANS } from '../lib/wallet.js'
 
 const MAX_SHOTS = 80
 let vocab = null
@@ -76,6 +76,7 @@ function ShotViewer({ shot, url, picked, toggle, onClose, onCloser, busy }) {
 }
 
 export default function AutoCollageSheet({ onClose, onOpenWallet }) {
+  const myPlan = activePlan(usePlan())
   const [cols, setCols] = useState(loadAutoCols)
   const stepCols = d => setCols(c => { const v = Math.min(10, Math.max(3, c + d)); try { localStorage.setItem('autoCols', String(v)) } catch { /* */ } return v })
   const wallet = useWallet()
@@ -228,7 +229,7 @@ export default function AutoCollageSheet({ onClose, onOpenWallet }) {
           <div className="row">
             <button className="btn btn-ghost" onClick={() => { setPhase('pick'); setCands([]); setShared([]) }}>Back</button>
             <button className="btn btn-primary grow btn-lg" disabled={!chosen.length} onClick={add}>
-              Add {chosen.length} skin{chosen.length === 1 ? '' : 's'}{walletEnabled ? ` · ${paidFor.current ? 'up to ' : ''}₹${autoCollagePrice(chosen.length)}` : ''}
+              Add {chosen.length} skin{chosen.length === 1 ? '' : 's'}{walletEnabled ? (myPlan ? ` · free with ${PLANS[myPlan].name}` : ` · ${paidFor.current ? 'up to ' : ''}₹${autoCollagePrice(chosen.length)}`) : ''}
             </button>
           </div>
         ) : phase === 'adding' ? (

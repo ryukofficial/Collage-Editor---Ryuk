@@ -7,6 +7,7 @@ import {
   adminAdjustBalance, adminFindWallet, adminRecentAdjustments, validPhone, validName, setMyName,
   cashfreeEnabled, startCashfreeTopUp, CASHFREE_MIN, CASHFREE_MAX,
   paytmEnabled, paytmCreate, paytmCheck, PAYTM_MIN, PAYTM_MAX,
+  usePlan, activePlan, PLANS,
 } from '../lib/wallet.js'
 
 // ── Look (same palette as the rest of the app) ───────────────────────────────
@@ -424,7 +425,7 @@ function History({ data }) {
       {data.map((x, i) => (
         <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', borderTop: i ? `1px solid ${C.divider}` : 'none' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' || x.note === 'Paytm UPI top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
+            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{/^(Basic|Premium) plan/.test(x.note || '') || x.note === 'Export for editing' || x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' || x.note === 'Paytm UPI top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
             <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '11px' }}>{when(x.created_at)}</p>
           </div>
           <span style={{ color: x.amount < 0 ? C.text2 : C.green, fontSize: '14px', fontWeight: 700, flexShrink: 0 }}>
@@ -520,8 +521,9 @@ function AdminSection() {
 
 // ── The sheet ────────────────────────────────────────────────────────────────
 //   reason: optional line shown above the login form (e.g. why it opened)
-export default function WalletPanel({ onClose, reason }) {
+export default function WalletPanel({ onClose, reason, onOpen }) {
   const w = useWallet()
+  const plan = usePlan()
   const [history, setHistory] = useState(null)
   const [showAdd, setShowAdd] = useState(() => !!reason || !!loadPending())
   const [allHistory, setAllHistory] = useState(false)
@@ -567,11 +569,12 @@ export default function WalletPanel({ onClose, reason }) {
                 <div className="wal-k">Wallet balance</div>
                 <div className="wal-v">{w.balance == null ? '…' : rupees(w.balance)}</div>
                 <div className="wal-sub">+91 {w.phone} · code {walletCode(w.user)}</div>
-                {!adding && (
-                  <button type="button" className="wal-add" onClick={() => setShowAdd(true)}>+ Add money</button>
-                )}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {!adding && <button type="button" className="wal-add" onClick={() => setShowAdd(true)}>+ Add money</button>}
+                  {onOpen && <button type="button" className="wal-add wal-plan" onClick={() => onOpen('plans')}>{plan.plan && Date.parse(plan.endsAt) > Date.now() ? `${PLANS[plan.plan].name} plan · ${Math.max(0, Math.ceil((Date.parse(plan.endsAt) - Date.now()) / 86400e3))}d left` : 'See plans'}</button>}
+                </div>
               </div>
-              <p className="wal-prices">Auto Collage from ₹{AUTO_COLLAGE_PRICE}, only when skins are added · Ryuk exports from ₹20</p>
+              <p className="wal-prices">{activePlan(plan) === 'premium' ? 'Premium: Auto Collage and all exports are free on this device.' : activePlan(plan) === 'basic' ? 'Basic: Auto Collage is free and exports are half price on this device.' : `Auto Collage from ₹${AUTO_COLLAGE_PRICE}, only when skins are added · Ryuk exports from ₹20`}</p>
 
               {reason && <div className="note warn" style={{ marginBottom: 12 }}>{reason}</div>}
 

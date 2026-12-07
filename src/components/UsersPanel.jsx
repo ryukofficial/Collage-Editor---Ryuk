@@ -1,7 +1,7 @@
 // Admin → Users: everyone who signed up, their wallets and activity.
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Search, RefreshCw, ChevronRight, Phone, Users, Receipt, IndianRupee } from 'lucide-react'
-import { adminUsers, adminUser, adminAdjustBalance, walletError, paytmEnabled, paytmAdmin } from '../lib/wallet.js'
+import { adminUsers, adminUser, adminAdjustBalance, walletError, paytmEnabled, paytmAdmin, adminPlan, PLANS } from '../lib/wallet.js'
 import { Spinner } from '../ui/Sheet.jsx'
 
 const rupees = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
@@ -24,6 +24,7 @@ const FILTERS = [
   ['balance', 'Has balance'],
   ['new', 'New · 7 days'],
   ['active', 'Active today'],
+  ['plan', 'On a plan'],
 ]
 
 export default function UsersPanel({ onClose }) {
@@ -45,6 +46,7 @@ export default function UsersPanel({ onClose }) {
     const digits = q.replace(/\D/g, '')
     return users.filter(u => {
       if (f === 'balance' && !(u.balance > 0)) return false
+      if (f === 'plan' && !u.plan) return false
       if (f === 'new' && Date.parse(u.created_at) < today - 6 * DAY) return false
       if (f === 'active' && !(u.last_sign_in_at && Date.parse(u.last_sign_in_at) >= today)) return false
       if (q && !(digits ? u.phone.includes(digits) : (u.name || '').toLowerCase().includes(q.trim().toLowerCase()))) return false
@@ -77,6 +79,7 @@ export default function UsersPanel({ onClose }) {
                 <Stat k="Active today" v={num(s.activeToday)} sub="signed in" />
                 <Stat k="In wallets" v={rupees(s.walletTotal)} sub={`${num(s.withBalance)} with balance`} />
                 <Stat k="Today" v={`+${rupees(s.addedToday)}`} sub={`spent ${rupees(s.spentToday)}`} tone="green" />
+                {s.onPlan != null && <Stat k="On a plan" v={num(s.onPlan)} sub="Basic or Premium" />}
               </div>
             )}
 
@@ -97,6 +100,7 @@ export default function UsersPanel({ onClose }) {
                     <span className="user-phone">{u.name || (u.phone ? `+91 ${u.phone}` : u.email)}</span>
                     <span className="user-meta">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</span>
                   </span>
+                  {u.plan && <span className="badge" style={{ background: u.plan === 'premium' ? '#efe4ff' : '#e3ecff', color: u.plan === 'premium' ? '#5b2ca0' : '#2348a8' }}>{PLANS[u.plan].name}</span>}
                   {u.banned && <span className="badge" style={{ background: '#ffe1e1', color: '#a3242a' }}>blocked</span>}
                   <span className={`user-bal${u.balance > 0 ? ' pos' : ''}`}>{u.balance == null ? '—' : rupees(u.balance)}</span>
                   <ChevronRight size={16} className="muted" />
@@ -184,6 +188,8 @@ function UserDetail({ base, onClose, onChanged }) {
           <p className="tiny muted" style={{ marginTop: 8 }}>Add money only if the payment code matches the one in their WhatsApp message.</p>
         </div>
 
+        <PlanCard userId={base.id} />
+
         <div className="h3" style={{ margin: '18px 0 8px' }}>Wallet history</div>
         <div className="card user-list">
           {!d ? <div className="center-fill" style={{ minHeight: 100 }}><Spinner /></div>
@@ -191,7 +197,7 @@ function UserDetail({ base, onClose, onChanged }) {
             : d.transactions.map(t => (
               <div key={t.id} className="user-row" style={{ cursor: 'default' }}>
                 <span className="grow">
-                  <span className="user-phone" style={{ fontSize: 13.5 }}>{t.note === 'Ryuk Profile HD export' || t.note === 'Cashfree top-up' ? t.note : (TITLES[t.kind] || t.note || 'Changed by admin')}</span>
+                  <span className="user-phone" style={{ fontSize: 13.5 }}>{/^(Basic|Premium) plan/.test(t.note || '') || t.note === 'Export for editing' || t.note === 'Ryuk Profile HD export' || t.note === 'Cashfree top-up' ? t.note : (TITLES[t.kind] || t.note || 'Changed by admin')}</span>
                   <span className="user-meta">{when(t.created_at)}{t.balance_after != null ? ` · balance ${rupees(t.balance_after)}` : ''}</span>
                 </span>
                 <span className="user-bal" style={{ color: t.amount < 0 ? 'var(--text-2)' : 'var(--green)' }}>{t.amount < 0 ? '−' : '+'}{rupees(Math.abs(t.amount))}</span>
@@ -284,6 +290,45 @@ function PaytmCard({ users }) {
             </div>
           ))}
         </div>
+      )}
+    </div>
+  )
+}
+
+// Admin: this user's plan and plan devices
+function PlanCard({ userId }) {
+  const [d, setD] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const load = () => adminPlan('admin-get', { userId }).then(setD).catch(e => { setErr(walletError(e)); setD({ plan: null, devices: [] }) })
+  useEffect(() => { load() }, [userId])
+  const act = async (action, extra, ask) => {
+    if (ask && !window.confirm(ask)) return
+    setBusy(true); setErr('')
+    try { await adminPlan(action, { userId, ...extra }); await load() } catch (e) { setErr(walletError(e)) }
+    setBusy(false)
+  }
+  const on = d?.plan && Date.parse(d.endsAt) > Date.now()
+  return (
+    <div className="card" style={{ padding: 16, marginTop: 12 }}>
+      <div className="h3" style={{ marginBottom: 6 }}>Plan</div>
+      {!d ? <Spinner /> : (
+        <>
+          <p className="small" style={{ marginBottom: 10 }}>{on ? <><b>{PLANS[d.plan].name}</b> until {new Date(d.endsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</> : 'No plan — pays per use.'}</p>
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <button className="btn btn-sm" disabled={busy} onClick={() => act('grant', { plan: 'basic', days: 7 }, 'Give Basic for 7 days, free?')}>+ Basic 7d</button>
+            <button className="btn btn-sm" disabled={busy} onClick={() => act('grant', { plan: 'basic', days: 30 }, 'Give Basic for 30 days, free?')}>+ Basic 30d</button>
+            <button className="btn btn-sm" disabled={busy} onClick={() => act('grant', { plan: 'premium', days: 7 }, 'Give Premium for 7 days, free?')}>+ Premium 7d</button>
+            <button className="btn btn-sm" disabled={busy} onClick={() => act('grant', { plan: 'premium', days: 30 }, 'Give Premium for 30 days, free?')}>+ Premium 30d</button>
+            {on && <button className="btn btn-sm btn-danger" disabled={busy} onClick={() => act('grant', { plan: d.plan, days: 0 }, 'End this plan now?')}>End plan</button>}
+          </div>
+          <div className="h3" style={{ margin: '14px 0 6px', fontSize: 14 }}>Plan devices · {d.devices?.length || 0} of 2</div>
+          {d.devices?.length ? d.devices.map(x => (
+            <p key={x.id} className="small" style={{ padding: '4px 0' }}>{x.label} <span className="muted">· last used {when(x.lastSeen)}</span></p>
+          )) : <p className="tiny muted">No devices yet.</p>}
+          {d.devices?.length > 0 && <button className="btn btn-sm" style={{ marginTop: 8 }} disabled={busy} onClick={() => act('reset', {}, 'Remove all plan devices? The next 2 phones they use get the slots.')}>Reset devices</button>}
+          {err && <p className="small" style={{ color: 'var(--red)', marginTop: 8 }}>{err}</p>}
+        </>
       )}
     </div>
   )

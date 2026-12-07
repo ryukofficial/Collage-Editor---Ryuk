@@ -123,6 +123,7 @@ export default handler(['POST'], async (req, res) => {
       new7: users.filter(u => at(u.created_at) >= today - 6 * DAY).length,
       activeToday: users.filter(u => at(u.last_sign_in_at) >= today).length,
       withBalance: users.filter(u => u.balance > 0).length,
+      onPlan: users.filter(u => u.plan).length,
       walletTotal: users.reduce((s, u) => s + (u.balance || 0), 0),
       addedToday: txToday.filter(t => t.amount > 0).reduce((s, t) => s + Number(t.amount), 0),
       spentToday: txToday.filter(t => t.amount < 0).reduce((s, t) => s - Number(t.amount), 0),
