@@ -450,7 +450,9 @@ function analysePage(layers, vocab) {
     // for one), so they need a confident read, a hero label, or decent size
     if (hit.name.len <= 6 && typicalH && hit.h < 0.45 * typicalH) hit.sure = false
     if (hit.name.len <= 6 && !hit.corroborated && hit.conf < 50) hit.sure = false
-    if (hit.name.len <= 4 && !hit.corroborated && hit.conf < 70) hit.sure = false
+    // 3–4 letter names (Gon, Leo, Eren, Levi, Monk, ECHO) also turn up inside skin artwork:
+    // only sure when their own hero's label sits right under them
+    if (hit.name.len <= 4 && !hit.corroborated) hit.sure = false
     // two different names fit this text almost equally well → can't be sure
     if (hit.cost > 0) {
       const rival = hits.find(o => o !== hit && o.name !== hit.name && o.cost - hit.cost < 1.2 && overlapRatio(o.box, hit.box) > 0.4)
