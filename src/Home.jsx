@@ -3,13 +3,13 @@ import { RYUK_GAMES_URL, useRyukGames } from './lib/ryukGames.js'
 import StoreBanners from './components/StoreBanners.jsx'
 import AutoCollageHowTo from './editor/AutoCollageHowTo.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Crown } from 'lucide-react'
+import { Menu, ScanSearch, Plus, Layers, Upload, Contact, FolderOpen, Scissors, Wallet, ChevronRight, Crown, Home, LayoutGrid } from 'lucide-react'
 import { useCollage } from './lib/store.js'
 import { makeThumb } from './lib/projects.js'
 import { loadThumb } from './lib/images.js'
 import { useWallet, walletEnabled, AUTO_COLLAGE_PRICE, usePlan, activePlan, PLANS } from './lib/wallet.js'
 
-export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
+export default function HomeScreen({ open, onContinue, onMenu, onUpload, onBrand }) {
   const myPlan = activePlan(usePlan())
   const { banners, weekly } = useRyukGames()
   const items = useCollage(s => s.items)
@@ -158,6 +158,13 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
         </div>
       </div>
       <input ref={file} type="file" accept="image/*" multiple hidden onChange={e => { onUpload([...e.target.files]); e.target.value = '' }} />
+
+      <nav className="tabbar" aria-label="Main">
+        <button className="tab on" aria-current="page"><Home size={22} strokeWidth={2} /><span>Home</span></button>
+        <button className="tab" onClick={onContinue}><LayoutGrid size={22} strokeWidth={2} /><span>Collage</span></button>
+        {walletEnabled && <button className="tab" onClick={() => open('plans')}><Crown size={22} strokeWidth={2} /><span>Plans</span></button>}
+        {walletEnabled && <button className="tab" onClick={() => open('wallet')}><Wallet size={22} strokeWidth={2} /><span>Wallet</span></button>}
+      </nav>
     </div>
   )
 }
