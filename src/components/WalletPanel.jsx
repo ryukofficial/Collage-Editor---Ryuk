@@ -6,6 +6,7 @@ import {
   AUTO_COLLAGE_PRICE, walletError, cleanPhone, UPI_ID, UPI_NAME, upiLink, whatsappLink,
   adminAdjustBalance, adminFindWallet, adminRecentAdjustments, validPhone, validName, setMyName,
   cashfreeEnabled, startCashfreeTopUp, CASHFREE_MIN, CASHFREE_MAX,
+  paytmEnabled, paytmCreate, paytmCheck, PAYTM_MIN, PAYTM_MAX,
 } from '../lib/wallet.js'
 
 // ── Look (same palette as the rest of the app) ───────────────────────────────
@@ -228,6 +229,99 @@ function AddMoney({ phone, code }) {
   )
 }
 
+// ── Add money by UPI (Paytm), confirmed automatically ───────────────────────
+function PaytmTopUp({ onManual }) {
+  const [amount, setAmount] = useState('100')
+  const [order, setOrder] = useState(null)        // { orderId, amount, link }
+  const [qr, setQr] = useState('')
+  const [state, setStateP] = useState('')          // '' | pending | checker_down | paid
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const n = Number(amount) || 0
+  const ok = n >= PAYTM_MIN && n <= PAYTM_MAX
+
+  const start = async () => {
+    if (busy || !ok) return
+    setBusy(true); setError('')
+    try {
+      const o = await paytmCreate(n)
+      setOrder(o); setStateP('pending')
+      setQr(await QRCode.toDataURL(o.link, { margin: 1, width: 440, errorCorrectionLevel: 'M' }))
+    } catch (err) { setError(walletError(err)) }
+    setBusy(false)
+  }
+
+  // ask every 5 s for 15 minutes, while the page is open
+  useEffect(() => {
+    if (!order || state === 'paid') return
+    let stop = false, tries = 0
+    const tick = async () => {
+      if (stop) return
+      tries++
+      try {
+        const r = await paytmCheck(order.orderId)
+        if (stop) return
+        if (r.state === 'paid') { setStateP('paid'); refreshWallet().catch(() => {}); return }
+        setStateP(r.state)
+      } catch { /* keep trying */ }
+      if (tries < 180) setTimeout(tick, 5000)
+    }
+    const t = setTimeout(tick, 4000)
+    return () => { stop = true; clearTimeout(t) }
+  }, [order, state === 'paid'])
+
+  if (order && state === 'paid') {
+    return (
+      <div style={section}>
+        <p style={{ margin: 0, color: C.green, fontSize: '15px', fontWeight: 700 }}>{rupees(order.amount)} added to your wallet</p>
+        <button type="button" onClick={() => { setOrder(null); setQr(''); setStateP('') }} style={{ ...btn, width: '100%', marginTop: '10px' }}>Done</button>
+      </div>
+    )
+  }
+
+  if (order) {
+    return (
+      <div style={section}>
+        <p style={{ margin: '0 0 4px', color: C.text, fontSize: '14px', fontWeight: 700 }}>Pay exactly {rupees(order.amount)}</p>
+        <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>Scan with any UPI app, or tap the button on this phone. Don't change the amount. Keep this page open — the money is added by itself.</p>
+        <div style={{ display: 'grid', placeItems: 'center', marginBottom: '12px' }}>
+          {qr ? <img src={qr} alt={`UPI QR to pay ${rupees(order.amount)}`} style={{ width: '210px', height: '210px', borderRadius: '10px', background: '#fff', padding: '6px', border: `1px solid ${C.border}` }} /> : <div style={{ width: 210, height: 210 }} />}
+        </div>
+        <a href={order.link} style={{ ...btnPrimary, width: '100%', boxSizing: 'border-box', textDecoration: 'none' }}>Pay {rupees(order.amount)} with UPI app</a>
+        <p style={{ margin: '12px 0 0', color: state === 'checker_down' ? C.amber : C.text3, fontSize: '12.5px', lineHeight: 1.5, textAlign: 'center' }}>
+          {state === 'checker_down'
+            ? 'Automatic check is paused right now. If you paid, your money is safe — it will be added once the payment is confirmed.'
+            : 'Waiting for your payment…'}
+        </p>
+        <p style={{ margin: '6px 0 0', color: C.text3, fontSize: '11.5px', textAlign: 'center' }}>Payment ID {order.orderId}</p>
+        <button type="button" onClick={() => { setOrder(null); setQr(''); setStateP('') }} style={{ ...btn, width: '100%', marginTop: '10px' }}>Cancel</button>
+      </div>
+    )
+  }
+
+  return (
+    <div style={section}>
+      <p style={{ margin: '0 0 4px', color: C.text, fontSize: '14px', fontWeight: 700 }}>Add money</p>
+      <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>Pay by UPI (GPay, PhonePe, Paytm…). Added to your wallet automatically.</p>
+      <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
+        {[50, 100, 200, 500].map(v => (
+          <button key={v} type="button" onClick={() => setAmount(String(v))}
+            style={{ ...btn, flex: '1 1 0', height: '36px', fontSize: '13px', background: n === v ? C.border : C.raised, color: n === v ? C.text : C.text2 }}>
+            {rupees(v)}
+          </button>
+        ))}
+      </div>
+      <input style={{ ...input, marginBottom: '10px' }} inputMode="numeric" aria-label="Amount in rupees" placeholder={`₹${PAYTM_MIN} – ₹${PAYTM_MAX}`}
+        value={amount} onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 5))} />
+      <button type="button" onClick={start} disabled={busy || !ok} style={{ ...btnPrimary, width: '100%', opacity: busy || !ok ? 0.6 : 1 }}>
+        {busy ? 'Please wait…' : ok ? `Pay ${rupees(n)} by UPI` : `Enter ₹${PAYTM_MIN} – ₹${PAYTM_MAX}`}
+      </button>
+      {error && <p style={errorText}>{error}</p>}
+      <button type="button" onClick={onManual} style={{ background: 'none', border: 'none', color: C.text3, fontSize: '12px', marginTop: '10px', padding: 4, cursor: 'pointer', width: '100%' }}>Other way: send money and message on WhatsApp</button>
+    </div>
+  )
+}
+
 // ── Add money instantly with Cashfree ────────────────────────────────────────
 function CashfreeTopUp({ onManual }) {
   const [amount, setAmount] = useState('100')
@@ -278,7 +372,7 @@ function History({ data }) {
       {data.map((x, i) => (
         <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', borderTop: i ? `1px solid ${C.divider}` : 'none' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
+            <p style={{ margin: 0, color: C.text, fontSize: '13px', fontWeight: 600 }}>{x.note === 'Ryuk Profile HD export' || x.note === 'Cashfree top-up' || x.note === 'Paytm UPI top-up' ? x.note : (TITLES[x.kind] || x.note || 'Changed by admin')}</p>
             <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '11px' }}>{when(x.created_at)}</p>
           </div>
           <span style={{ color: x.amount < 0 ? C.text2 : C.green, fontSize: '14px', fontWeight: 700, flexShrink: 0 }}>
@@ -426,7 +520,9 @@ export default function WalletPanel({ onClose, reason }) {
 
               {reason && <p style={{ margin: '0 0 12px', color: C.amber, fontSize: '13px', lineHeight: 1.5 }}>{reason}</p>}
 
-              {cashfreeEnabled && showAdd !== 'manual' ? (
+              {paytmEnabled && showAdd !== 'manual' ? (
+                <PaytmTopUp onManual={() => setShowAdd('manual')} />
+              ) : cashfreeEnabled && showAdd !== 'manual' ? (
                 <CashfreeTopUp onManual={() => setShowAdd('manual')} />
               ) : !showAdd ? (
                 <button type="button" onClick={() => setShowAdd(true)} style={{ ...btnPrimary, width: '100%', marginBottom: '12px' }}>Add money</button>

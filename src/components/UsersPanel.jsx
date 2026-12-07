@@ -1,7 +1,7 @@
 // Admin → Users: everyone who signed up, their wallets and activity.
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Search, RefreshCw, ChevronRight, Phone } from 'lucide-react'
-import { adminUsers, adminUser, adminAdjustBalance, walletError } from '../lib/wallet.js'
+import { adminUsers, adminUser, adminAdjustBalance, walletError, paytmEnabled, paytmAdmin } from '../lib/wallet.js'
 import { Spinner } from '../ui/Sheet.jsx'
 
 const rupees = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
@@ -66,6 +66,7 @@ export default function UsersPanel({ onClose }) {
 
       <div className="admin-body">
         {err && <div className="note err" style={{ marginBottom: 12 }}>{err}</div>}
+        {paytmEnabled && <PaytmCard users={data?.users || []} />}
         {!data ? <div className="center-fill" style={{ minHeight: 240 }}><Spinner size={28} /></div> : (
           <>
             {s && (
@@ -204,4 +205,86 @@ function UserDetail({ base, onClose, onChanged }) {
 
 function Mini({ k, v }) {
   return <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--surface-2)' }}><div className="stat-k">{k}</div><div style={{ fontWeight: 700, marginTop: 2 }}>{v}</div></div>
+}
+
+// Paytm checker: is it logged in, paste a fresh login, recent top-ups
+function PaytmCard({ users }) {
+  const [st, setSt] = useState(null)
+  const [open, setOpen] = useState(false)
+  const [cookie, setCookie] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [orders, setOrders] = useState(null)
+  const [checking, setChecking] = useState('')
+
+  const status = (check = false) => paytmAdmin('status', check ? { check: true } : {}).then(setSt).catch(e => setSt({ reachable: false, loggedIn: false, lastError: walletError(e) }))
+  const loadOrders = () => paytmAdmin('recent').then(d => setOrders(d.orders || [])).catch(() => setOrders([]))
+  useEffect(() => { status(); loadOrders() }, [])
+
+  const save = async () => {
+    if (cookie.trim().length < 20) { setMsg('Paste the whole Header String from Cookie-Editor.'); return }
+    setBusy(true); setMsg('')
+    try {
+      const r = await paytmAdmin('login', { cookie: cookie.trim(), ua: navigator.userAgent })
+      setMsg(r.message || (r.ok ? 'Saved.' : 'Not saved.'))
+      if (r.ok) { setCookie(''); setOpen(false); status() }
+    } catch (e) { setMsg(walletError(e)) }
+    setBusy(false)
+  }
+  const check = async id => {
+    setChecking(id)
+    try {
+      const r = await paytmAdmin('check', { orderId: id })
+      window.alert(r.state === 'paid' ? 'Paid — money added.' : r.state === 'review' ? `Needs a look: ${r.note}` : r.state === 'checker_down' ? 'The checker is logged out or down.' : 'Not paid yet.')
+      loadOrders()
+    } catch (e) { window.alert(walletError(e)) }
+    setChecking('')
+  }
+  const who = id => { const u = users.find(x => x.id === id); return u ? (u.name || `+91 ${u.phone}`) : 'someone' }
+  const good = st?.reachable && st?.loggedIn
+
+  return (
+    <div className="card" style={{ padding: 14, marginBottom: 14 }}>
+      <div className="row" style={{ alignItems: 'center', gap: 10 }}>
+        <span style={{ width: 10, height: 10, borderRadius: 99, background: !st ? 'var(--text-4)' : good ? 'var(--green)' : 'var(--red)', flexShrink: 0 }} />
+        <div className="grow">
+          <div style={{ fontWeight: 700, fontSize: 14 }}>Paytm payments {!st ? '…' : good ? 'connected' : st.reachable ? 'logged out' : 'checker unreachable'}</div>
+          <div className="tiny muted">{good ? 'Top-ups are added automatically.' : 'Top-ups wait until you paste a fresh Paytm login.'}</div>
+        </div>
+        <button className="btn btn-sm" onClick={() => status(true)}>Check</button>
+      </div>
+      {st?.lastError && !good && <p className="tiny" style={{ marginTop: 8, color: 'var(--red)' }}>{st.lastError}</p>}
+
+      {!open ? (
+        <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => setOpen(true)}>Paste Paytm login</button>
+      ) : (
+        <div style={{ marginTop: 10 }}>
+          <p className="tiny muted" style={{ lineHeight: 1.5, marginBottom: 6 }}>Firefox → dashboard.paytm.com (log in) → Cookie-Editor → Export → Header String → paste here. Then close the Paytm tab — never tap Logout. It goes straight to the checker and isn't saved on this site.</p>
+          <textarea className="field" style={{ height: 90, padding: 10, fontSize: 12 }} value={cookie} onChange={e => setCookie(e.target.value)} placeholder="Paste Header String" aria-label="Paytm login Header String" />
+          <div className="row" style={{ gap: 8, marginTop: 8 }}>
+            <button className="btn btn-primary btn-sm" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save login'}</button>
+            <button className="btn btn-sm" onClick={() => { setOpen(false); setCookie('') }}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {msg && <p className="small" style={{ marginTop: 8 }}>{msg}</p>}
+
+      <div className="h3" style={{ margin: '14px 0 6px', fontSize: 14 }}>Recent top-ups</div>
+      {!orders ? <Spinner /> : !orders.length ? <p className="tiny muted">None yet.</p> : (
+        <div className="user-list" style={{ border: '1px solid var(--line)', borderRadius: 12 }}>
+          {orders.slice(0, 15).map(o => (
+            <div key={o.order_id} className="user-row" style={{ cursor: 'default', padding: '9px 12px' }}>
+              <span className="grow">
+                <span className="user-phone" style={{ fontSize: 13 }}>{rupees(o.amount)} · {who(o.user_id)}</span>
+                <span className="user-meta">{o.order_id} · {when(o.created_at)}</span>
+              </span>
+              {o.status === 'paid'
+                ? <span className="badge green">paid</span>
+                : <button className="btn btn-sm" disabled={checking === o.order_id} onClick={() => check(o.order_id)}>{checking === o.order_id ? '…' : 'Check'}</button>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }

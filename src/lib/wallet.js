@@ -323,3 +323,12 @@ export async function setMyName(name) {
   if (error) throw error
   setState({ user: data.user })
 }
+
+// ── Add money by UPI to the Paytm Business account (confirmed automatically) ─
+// Switched on by VITE_PAYTM=1 in Vercel once the checker key is set (see supabase/paytm.sql).
+export const paytmEnabled = walletEnabled && /^(1|on|true|yes)$/i.test(String(import.meta.env.VITE_PAYTM || ''))
+export const PAYTM_MIN = 10
+export const PAYTM_MAX = 10000
+export const paytmCreate = amount => api('paytm', { json: { action: 'create', amount } })
+export const paytmCheck = orderId => api('paytm', { json: { action: 'check', orderId } })
+export const paytmAdmin = (action, extra = {}) => api('paytm', { json: { action, ...extra } })
