@@ -159,7 +159,16 @@ export default function HomeScreen({ open, onContinue, onMenu, onUpload, onBrand
       </div>
       <input ref={file} type="file" accept="image/*" multiple hidden onChange={e => { onUpload([...e.target.files]); e.target.value = '' }} />
 
+      {/* the bending-light part of the glass (Chrome / Android); other browsers just blur */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <filter id="lg-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n" />
+          <feGaussianBlur in="n" stdDeviation="3" result="nb" />
+          <feDisplacementMap in="SourceGraphic" in2="nb" scale="28" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <nav className="tabbar" aria-label="Main">
+        <span className="tabbar-glow" aria-hidden="true" />
         <button className="tab on" aria-current="page"><Home size={22} strokeWidth={2} /><span>Home</span></button>
         <button className="tab" onClick={onContinue}><LayoutGrid size={22} strokeWidth={2} /><span>Collage</span></button>
         {walletEnabled && <button className="tab" onClick={() => open('plans')}><Crown size={22} strokeWidth={2} /><span>Plans</span></button>}

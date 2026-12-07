@@ -587,16 +587,42 @@ textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
   .topbar.float, .dock-inner, .selbar, .topbar .icon-btn, .wallet-pill { background: rgba(255, 255, 255, 0.94); }
 }
 
-/* ── floating glass tab bar (Apple style) ───────────────────────────────────── */
+/* ── floating liquid-glass tab bar ───────────────────────────────────────────── */
 .tabbar { position: absolute; left: 14px; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 30; display: flex; gap: 4px; padding: 6px;
-  border-radius: 30px; max-width: 520px; margin: 0 auto;
-  background: rgba(248, 249, 253, 0.62); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px rgba(17, 20, 40, 0.14), 0 2px 6px rgba(17, 20, 40, 0.06); }
-.tab { flex: 1; height: 58px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: #3d444d; font-size: 12px; font-weight: 700; transition: background .2s, color .2s, transform .12s; }
-.tab:active { transform: scale(0.94); }
-.tab.on { color: var(--accent); background: rgba(47, 107, 255, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(47, 107, 255, 0.08); }
-.tabbar ~ .home, .home:has(~ .tabbar) { padding-bottom: calc(110px + var(--safe-b)); }
+  border-radius: 32px; max-width: 520px; margin: 0 auto; isolation: isolate; overflow: hidden;
+  /* mostly clear: what's under it shows through, bent and blurred */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.10));
+  -webkit-backdrop-filter: blur(10px) saturate(210%) brightness(1.06);
+  backdrop-filter: blur(10px) saturate(210%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),        /* bright top rim */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45),          /* soft bottom rim */
+    inset 1px 0 0 rgba(255, 255, 255, 0.35), inset -1px 0 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 22px rgba(255, 255, 255, 0.35),          /* thickness */
+    0 12px 34px rgba(30, 40, 90, 0.16), 0 2px 8px rgba(30, 40, 90, 0.08); }
+@supports (backdrop-filter: url(#lg-refract)) {
+  .tabbar { backdrop-filter: url(#lg-refract) blur(8px) saturate(210%) brightness(1.06); }
+}
+/* the moving light on the glass */
+.tabbar::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(120% 90% at 18% -10%, rgba(255, 255, 255, 0.75), transparent 45%),
+    radial-gradient(90% 80% at 100% 120%, rgba(160, 190, 255, 0.35), transparent 55%),
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 60%);
+  background-size: 100% 100%, 100% 100%, 250% 100%;
+  animation: lgShine 7s ease-in-out infinite; }
+@keyframes lgShine { 0%, 100% { background-position: 0 0, 0 0, 120% 0 } 50% { background-position: 0 0, 0 0, -20% 0 } }
+/* a little colour behind the bar so the glass has something to bend */
+.tabbar-glow { position: absolute; left: 10%; right: 10%; top: 40%; height: 70%; z-index: -2; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(47, 107, 255, 0.22), rgba(123, 77, 255, 0.12), transparent); filter: blur(14px); }
+.tab { position: relative; flex: 1; height: 58px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: #2b3038; font-size: 12px; font-weight: 700; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+.tab:active { transform: scale(1.08); background: rgba(255, 255, 255, 0.35); }
+/* the selected tab: a glass lens inside the glass */
+.tab.on { color: var(--accent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(230, 238, 255, 0.5));
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(47, 107, 255, 0.12), 0 4px 14px rgba(47, 107, 255, 0.18), 0 0 0 0.5px rgba(47, 107, 255, 0.15); }
+.app:has(.tabbar) .home { padding-bottom: calc(112px + var(--safe-b)); }
+@media (prefers-reduced-motion: reduce) { .tabbar::before { animation: none } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: rgba(255, 255, 255, 0.96); } }
