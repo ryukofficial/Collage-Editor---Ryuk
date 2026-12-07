@@ -97,7 +97,7 @@ export default handler(['POST'], async (req, res) => {
     const added = tx.filter(t => t.amount > 0).reduce((s, t) => s + Number(t.amount), 0)
     const spent = tx.filter(t => t.amount < 0).reduce((s, t) => s - Number(t.amount), 0)
     send(res, 200, {
-      user: { ...summary(u, wallet), added, spent, scans: tx.filter(t => t.kind === 'charge').length,
+      user: { ...summary(u, wallet), added, spent, scans: tx.filter(t => t.kind === 'charge' && !/plan|export/i.test(t.note || '')).length,
         active_at: [u.last_sign_in_at, tx[0]?.created_at].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || null },
       transactions: tx.map(t => ({ id: t.id, amount: Number(t.amount), kind: t.kind || '', note: t.note || '', created_at: t.created_at, balance_after: t.balance_after ?? null })),
     })
