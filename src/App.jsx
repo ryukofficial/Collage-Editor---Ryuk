@@ -141,8 +141,9 @@ export default function App() {
     if (!adminLink.current || !wallet.ready) return
     adminLink.current = false
     window.history.replaceState(null, '', '/' + window.location.search + window.location.hash)
-    if (!walletEnabled || wallet.admin) open('admin')
-    else open('wallet', 'Admin area: log in with the admin account.')
+    // nothing tells a visitor this exists: logged out → the normal login page, other accounts → nothing
+    if (wallet.admin) open('admin')
+    else if (walletEnabled && !wallet.user) open('wallet')
   }, [wallet.ready, wallet.admin, open])
 
   // admin: tap the name 3 times (only admin accounts get in)
@@ -151,8 +152,7 @@ export default function App() {
     t.n = now - t.t < 700 ? t.n + 1 : 1; t.t = now
     if (t.n >= 3) {
       t.n = 0
-      if (!walletEnabled || wallet.admin) open('admin')
-      else open('wallet', 'Admin area: log in with the admin account, then tap the name 3 times again.')
+      if (wallet.admin) open('admin')               // everyone else: nothing happens
     }
   }
 
