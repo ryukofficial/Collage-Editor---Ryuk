@@ -71,6 +71,7 @@ function summary(u, wallet) {
     email: u.email || '',
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at || null,
+    active_at: u.last_sign_in_at || null,
     banned: !!(u.banned_until && Date.parse(u.banned_until) > Date.now()),
     balance: wallet ? Number(wallet.balance) || 0 : null,
   }
@@ -96,7 +97,8 @@ export default handler(['POST'], async (req, res) => {
     const added = tx.filter(t => t.amount > 0).reduce((s, t) => s + Number(t.amount), 0)
     const spent = tx.filter(t => t.amount < 0).reduce((s, t) => s - Number(t.amount), 0)
     send(res, 200, {
-      user: { ...summary(u, wallet), added, spent, scans: tx.filter(t => t.kind === 'charge').length },
+      user: { ...summary(u, wallet), added, spent, scans: tx.filter(t => t.kind === 'charge').length,
+        active_at: [u.last_sign_in_at, tx[0]?.created_at].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || null },
       transactions: tx.map(t => ({ id: t.id, amount: Number(t.amount), kind: t.kind || '', note: t.note || '', created_at: t.created_at, balance_after: t.balance_after ?? null })),
     })
     return
@@ -115,13 +117,26 @@ export default handler(['POST'], async (req, res) => {
   let txToday = []
   try { txToday = await getJson(`/rest/v1/wallet_transactions?select=amount,kind&created_at=gte.${new Date(today).toISOString()}&limit=5000`) } catch { /* table differs: skip */ }
 
+  // "active" = the later of the last log-in and the last thing they paid for or added
+  // (phones stay logged in, so the log-in time alone goes stale)
+  try {
+    const since = new Date(Date.now() - 60 * DAY).toISOString()
+    const recent = await getJson(`/rest/v1/wallet_transactions?select=*&created_at=gte.${since}&order=created_at.desc&limit=10000`)
+    const c = recent.length ? OWNER_COLS.filter(k => k !== 'id').find(k => UUID.test(String(recent[0][k] || ''))) : null
+    if (c) {
+      const last = new Map()
+      for (const t of recent) if (!last.has(String(t[c]))) last.set(String(t[c]), t.created_at)
+      for (const u of users) { const l = last.get(u.id); if (l && at(l) > at(u.active_at)) u.active_at = l }
+    }
+  } catch { /* keep log-in times */ }
+
   send(res, 200, {
     stats: {
       total: users.length,
       newToday: users.filter(u => at(u.created_at) >= today).length,
       newYesterday: users.filter(u => at(u.created_at) >= today - DAY && at(u.created_at) < today).length,
       new7: users.filter(u => at(u.created_at) >= today - 6 * DAY).length,
-      activeToday: users.filter(u => at(u.last_sign_in_at) >= today).length,
+      activeToday: users.filter(u => at(u.active_at) >= today).length,
       withBalance: users.filter(u => u.balance > 0).length,
       walletTotal: users.reduce((s, u) => s + (u.balance || 0), 0),
       addedToday: txToday.filter(t => t.amount > 0).reduce((s, t) => s + Number(t.amount), 0),

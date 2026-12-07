@@ -46,7 +46,7 @@ export default function UsersPanel({ onClose }) {
     return users.filter(u => {
       if (f === 'balance' && !(u.balance > 0)) return false
       if (f === 'new' && Date.parse(u.created_at) < today - 6 * DAY) return false
-      if (f === 'active' && !(u.last_sign_in_at && Date.parse(u.last_sign_in_at) >= today)) return false
+      if (f === 'active' && !((u.active_at || u.last_sign_in_at) && Date.parse(u.active_at || u.last_sign_in_at) >= today)) return false
       if (q && !(digits ? u.phone.includes(digits) : (u.name || '').toLowerCase().includes(q.trim().toLowerCase()))) return false
       return true
     })
@@ -74,7 +74,7 @@ export default function UsersPanel({ onClose }) {
                 <Stat k="Total users" v={num(s.total)} sub="all time" />
                 <Stat k="New today" v={num(s.newToday)} sub={`yesterday ${num(s.newYesterday)}`} />
                 <Stat k="New · 7 days" v={num(s.new7)} />
-                <Stat k="Active today" v={num(s.activeToday)} sub="signed in" />
+                <Stat k="Active today" v={num(s.activeToday)} sub="used the site" />
                 <Stat k="In wallets" v={rupees(s.walletTotal)} sub={`${num(s.withBalance)} with balance`} />
                 <Stat k="Today" v={`+${rupees(s.addedToday)}`} sub={`spent ${rupees(s.spentToday)}`} tone="green" />
               </div>
@@ -95,7 +95,7 @@ export default function UsersPanel({ onClose }) {
                   <span className="user-avatar">{u.name ? u.name[0].toUpperCase() : <Phone size={15} />}</span>
                   <span className="grow">
                     <span className="user-phone">{u.name || (u.phone ? `+91 ${u.phone}` : u.email)}</span>
-                    <span className="user-meta">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</span>
+                    <span className="user-meta">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.active_at || u.last_sign_in_at)}</span>
                   </span>
                   {u.banned && <span className="badge" style={{ background: '#ffe1e1', color: '#a3242a' }}>blocked</span>}
                   <span className={`user-bal${u.balance > 0 ? ' pos' : ''}`}>{u.balance == null ? '—' : rupees(u.balance)}</span>
@@ -155,7 +155,7 @@ function UserDetail({ base, onClose, onChanged }) {
         <button className="icon-btn admin-head-btn" onClick={onClose} aria-label="Back"><ArrowLeft size={19} /></button>
         <div className="grow">
           <div className="admin-title">{u.name || (u.phone ? `+91 ${u.phone}` : u.email)}</div>
-          <div className="admin-sub">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.last_sign_in_at)}</div>
+          <div className="admin-sub">{u.name && u.phone ? `+91 ${u.phone} · ` : ''}Joined {when(u.created_at)} · active {when(u.active_at || u.last_sign_in_at)}</div>
         </div>
       </header>
       <div className="admin-body">
