@@ -115,7 +115,10 @@ export default handler(['POST'], async (req, res) => {
       const d = await dash('status', body.check ? { check: true } : {}, body.check ? 25_000 : 8_000)
       send(res, 200, { reachable: true, loggedIn: d.loggedIn === true, lastOkAt: d.lastOkAt || null, loggedOutAt: d.loggedOutAt || null, lastError: d.lastError ? String(d.lastError).slice(0, 200) : null })
     } catch (e) {
-      send(res, 200, { reachable: false, loggedIn: false, lastError: String(e.message).slice(0, 200) })
+      // which key Vercel really has, without showing it: length, ends and a short fingerprint
+      const k = DASH_KEY()
+      const fp = `key in Vercel: ${k.length} chars, ${k.slice(0, 3)}…${k.slice(-3)}, sha ${crypto.createHash('sha256').update(k).digest('hex').slice(0, 8)}`
+      send(res, 200, { reachable: false, loggedIn: false, lastError: `${String(e.message).slice(0, 160)} (${fp})` })
     }
     return
   }
