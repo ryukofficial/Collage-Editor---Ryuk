@@ -5,6 +5,8 @@
 # itself. Every other change builds as usual.
 prev="$VERCEL_GIT_PREVIOUS_SHA"
 [ -z "$prev" ] && exit 1
+# a Redeploy of the same commit (e.g. after changing settings) always builds
+[ "$prev" = "$(git rev-parse HEAD)" ] && exit 1
 git cat-file -e "$prev^{commit}" 2>/dev/null || git fetch -q --depth=100 origin 2>/dev/null
 git cat-file -e "$prev^{commit}" 2>/dev/null || exit 1
 if git diff --quiet "$prev" HEAD -- . ':(exclude)skins.json'; then
