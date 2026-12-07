@@ -16,9 +16,9 @@ import { handler, readJson, send, bearer, httpError } from './_http.js'
 import { userFromToken, rpcService, rpcAsUser, supabaseConfigured } from './_supabase.js'
 
 const DASH_URL = () => (process.env.PAYTM_DASH_URL || '').replace(/\/?$/, '/')
-const DASH_KEY = () => process.env.PAYTM_DASH_KEY || ''
-const MID = () => process.env.PAYTM_MID || ''
-const UPI = () => process.env.PAYTM_UPI_ID || ''
+const DASH_KEY = () => (process.env.PAYTM_DASH_KEY || '').replace(/\s+/g, '')
+const MID = () => (process.env.PAYTM_MID || '').trim()
+const UPI = () => (process.env.PAYTM_UPI_ID || '').trim()
 const PAYEE = () => process.env.PAYTM_PAYEE_NAME || 'Ryuk Creates'
 const configured = () => !!(DASH_URL() !== '/' && DASH_KEY() && MID() && /^[\w.-]+@[\w.-]+$/.test(UPI()))
 
