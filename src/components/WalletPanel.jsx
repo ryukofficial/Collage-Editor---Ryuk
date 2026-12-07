@@ -141,7 +141,7 @@ function NameNudge() {
   }
   return (
     <form onSubmit={save} style={section}>
-      <p style={{ margin: '0 0 8px', color: C.text, fontSize: '13px', fontWeight: 700 }}>Add your name to your account</p>
+      <p style={{ margin: '0 0 8px', color: C.text2, fontSize: '12.5px', fontWeight: 600 }}>Add your name so we know who you are</p>
       <div style={{ display: 'flex', gap: '8px' }}>
         <input className="field" style={{ flex: 1, minWidth: 0 }} autoComplete="name" placeholder="Your name" maxLength={40} value={name} onChange={e => setName(e.target.value)} aria-label="Your name" />
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? '…' : 'Save'}</button>
@@ -255,7 +255,7 @@ async function qrCard(qr, o) {
   return new Promise(r => c.toBlob(r, 'image/png'))
 }
 
-function PaytmTopUp({ onManual }) {
+function PaytmTopUp({ onManual, onClose }) {
   const [amount, setAmount] = useState('100')
   const [order, setOrder] = useState(loadPending)   // { orderId, amount, link } — kept if the page is closed
   const [qr, setQr] = useState('')
@@ -313,7 +313,7 @@ function PaytmTopUp({ onManual }) {
     return (
       <div style={section}>
         <p style={{ margin: 0, color: C.green, fontSize: '15px', fontWeight: 700 }}>{rupees(order.amount)} added to your wallet</p>
-        <button type="button" onClick={() => { setOrder(null); setQr(''); setStateP('') }} style={{ ...btn, width: '100%', marginTop: '10px' }}>Done</button>
+        <button type="button" onClick={() => { setOrder(null); setQr(''); setStateP(''); onClose?.() }} style={{ ...btn, width: '100%', marginTop: '10px' }}>Done</button>
       </div>
     )
   }
@@ -344,8 +344,11 @@ function PaytmTopUp({ onManual }) {
 
   return (
     <div style={section}>
-      <p style={{ margin: '0 0 4px', color: C.text, fontSize: '14px', fontWeight: 700 }}>Add money</p>
-      <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>Pay by UPI (GPay, PhonePe, Paytm…). Added to your wallet automatically.</p>
+      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
+        <p style={{ margin: 0, color: C.text, fontSize: '14px', fontWeight: 700, flex: 1 }}>Add money</p>
+        {onClose && <button type="button" onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: C.text3, padding: 6, cursor: 'pointer', display: 'grid' }}><X size={17} /></button>}
+      </div>
+      <p style={{ margin: '0 0 12px', color: C.text3, fontSize: '12px', lineHeight: 1.5 }}>Pay by UPI. Added to your wallet automatically.</p>
       <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
         {[50, 100, 200, 500].map(v => (
           <button key={v} type="button" onClick={() => setAmount(String(v))}
@@ -520,7 +523,9 @@ function AdminSection() {
 export default function WalletPanel({ onClose, reason }) {
   const w = useWallet()
   const [history, setHistory] = useState(null)
-  const [showAdd, setShowAdd] = useState(false)
+  const [showAdd, setShowAdd] = useState(() => !!reason || !!loadPending())
+  const [allHistory, setAllHistory] = useState(false)
+  const adding = !!showAdd
 
   const loadHistory = useCallback(async () => {
     try { setHistory(await walletHistory()) } catch { setHistory([]) }
@@ -558,31 +563,31 @@ export default function WalletPanel({ onClose, reason }) {
 
           {walletEnabled && w.ready && w.user && (
             <>
-              {!w.user.user_metadata?.name && <NameNudge />}
-              <div style={{ ...section, display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, color: C.text3, fontSize: '12px' }}>Balance · {w.phone} · code {walletCode(w.user)}</p>
-                  <p style={{ margin: '2px 0 0', color: C.text, fontSize: '28px', fontWeight: 700 }}>{w.balance == null ? '…' : rupees(w.balance)}</p>
-                  <p style={{ margin: '2px 0 0', color: C.text3, fontSize: '12px' }}>Auto Collage from ₹{AUTO_COLLAGE_PRICE} (only when skins are added) · Ryuk exports from ₹20.</p>
-                </div>
+              <div className="wal-hero">
+                <div className="wal-k">Wallet balance</div>
+                <div className="wal-v">{w.balance == null ? '…' : rupees(w.balance)}</div>
+                <div className="wal-sub">+91 {w.phone} · code {walletCode(w.user)}</div>
+                {!adding && (
+                  <button type="button" className="wal-add" onClick={() => setShowAdd(true)}>+ Add money</button>
+                )}
               </div>
+              <p className="wal-prices">Auto Collage from ₹{AUTO_COLLAGE_PRICE}, only when skins are added · Ryuk exports from ₹20</p>
 
-              {reason && <p style={{ margin: '0 0 12px', color: C.amber, fontSize: '13px', lineHeight: 1.5 }}>{reason}</p>}
+              {reason && <div className="note warn" style={{ marginBottom: 12 }}>{reason}</div>}
 
-              {paytmEnabled && showAdd !== 'manual' ? (
-                <PaytmTopUp onManual={() => setShowAdd('manual')} />
-              ) : cashfreeEnabled && showAdd !== 'manual' ? (
-                <CashfreeTopUp onManual={() => setShowAdd('manual')} />
-              ) : !showAdd ? (
-                <button type="button" onClick={() => setShowAdd(true)} style={{ ...btnPrimary, width: '100%', marginBottom: '12px' }}>Add money</button>
-              ) : (
-                <AddMoney phone={w.phone} code={walletCode(w.user)} />
+              {adding && (
+                paytmEnabled && showAdd !== 'manual' ? <PaytmTopUp onManual={() => setShowAdd('manual')} onClose={() => setShowAdd(false)} />
+                : cashfreeEnabled && showAdd !== 'manual' ? <CashfreeTopUp onManual={() => setShowAdd('manual')} />
+                : <AddMoney phone={w.phone} code={walletCode(w.user)} />
               )}
 
-              <p style={{ margin: '6px 0 8px', color: C.text, fontSize: '14px', fontWeight: 700 }}>Activity</p>
-              <History data={history} />
+              {!w.user.user_metadata?.name && <NameNudge />}
 
-              {w.admin && <AdminSection />}
+              <div className="wal-head">
+                <span>Activity</span>
+                {history?.length > 6 && <button type="button" onClick={() => setAllHistory(v => !v)}>{allHistory ? 'Show less' : `See all (${history.length})`}</button>}
+              </div>
+              <History data={history && !allHistory ? history.slice(0, 6) : history} />
 
               
             </>
