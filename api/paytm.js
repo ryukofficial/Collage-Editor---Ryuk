@@ -32,8 +32,16 @@ async function dash(path, body, timeoutMs) {
   const headers = { 'Content-Type': 'application/json', 'X-Dash-Key': DASH_KEY() }
   if (process.env.PAYTM_RELAY_KEY) headers['X-Relay-Key'] = process.env.PAYTM_RELAY_KEY
   const r = await fetch(DASH_URL() + path, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) })
-  const d = await r.json().catch(() => null)
-  if (!r.ok || !d) throw new Error(`checker answered HTTP ${r.status}`)
+  const text = await r.text().catch(() => '')
+  let d = null
+  try { d = JSON.parse(text) } catch { /* not JSON */ }
+  if (!r.ok || !d) {
+    // the checker itself answers {"error":"forbidden"} for an unknown key; nginx answers with a web page
+    const who = d?.error === 'forbidden' ? ' — the checker does not know this PAYTM_DASH_KEY'
+      : r.status === 403 ? ' — blocked before the checker (relay key / nginx); set PAYTM_RELAY_KEY to the relay key Ryuk Games uses'
+      : ''
+    throw new Error(`checker answered HTTP ${r.status}${who}`)
+  }
   return d
 }
 
