@@ -36,7 +36,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
 
   return (
     <div className="app">
-      <div className="topbar">
+      <div className="topbar float">
         <button className="icon-btn" onClick={onMenu} aria-label="Menu"><Menu size={20} /></button>
         <div className="brand grow" onClick={onBrand}>Ryuk <b>Creates</b></div>
         {walletEnabled && (
