@@ -60,7 +60,7 @@ export default function Home({ open, onContinue, onMenu, onUpload, onBrand }) {
             <div className="hero-copy">
               <span className="badge" style={{ marginBottom: 12, background: 'rgba(255,255,255,.12)', color: '#fff' }}><ScanSearch size={12} style={{ marginRight: 5 }} /> AUTO COLLAGE{walletEnabled ? ` · from ₹${AUTO_COLLAGE_PRICE}` : ''}</span>
               <div className="h1" style={{ maxWidth: 280, color: '#fff' }}>Your whole collection,<br /><span style={{ color: '#7fa6ff' }}>one collage.</span></div>
-              <div className="small" style={{ color: '#aab3c5', marginTop: 8, maxWidth: 300 }}>Upload skin screenshots — every skin is found, sorted by tier and laid out for you.</div>
+              <div className="small" style={{ color: '#aab3c5', marginTop: 8, maxWidth: '52%' }}>Upload skin screenshots — every skin is found, sorted by tier and laid out for you.</div>
               <span className="hero-cta"><Upload size={18} /> Upload screenshots</span>
             </div>
           </button>
