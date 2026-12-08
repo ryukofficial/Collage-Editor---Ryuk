@@ -80,7 +80,7 @@ export default function HomeScreen({ open, onContinue, onMenu, onUpload, onBrand
               <span className="plan-promo-icon"><Crown size={20} /></span>
               <span className="grow">
                 <span className="plan-promo-t">{myPlan ? `${PLANS[myPlan].name} plan is on` : 'Go unlimited'}</span>
-                <span className="plan-promo-s">{myPlan ? 'Tap to see days left and your devices' : 'Unlimited Auto Collage & exports · from ₹299/week'}</span>
+                <span className="plan-promo-s">{myPlan ? 'Tap to see days left and your devices' : 'Unlimited Auto Collage & exports · from ₹199/week'}</span>
               </span>
               <ChevronRight size={18} />
             </button>

@@ -3,8 +3,8 @@
 -- Run once in Supabase → SQL Editor (the project with the `wallets` table).
 -- Safe to run again.
 --
---   Basic    ₹299 / 7 days · ₹999 / 30 days   unlimited Auto Collage, 50% off exports
---   Premium  ₹599 / 7 days · ₹1499 / 30 days  everything unlimited
+--   Basic    ₹199 / 7 days · ₹700 / 30 days   unlimited Auto Collage, 50% off exports
+--   Premium  ₹299 / 7 days · ₹999 / 30 days   everything unlimited
 --   Free PNG export is always free, plan or not.
 --
 -- A plan is paid from the wallet. It works on up to 2 devices per account; a
@@ -48,10 +48,10 @@ revoke all on public.wallet_plans, public.plan_devices, public.plan_device_remov
 create or replace function public.plan_price(p_plan text, p_period text)
 returns integer language sql immutable as $$
   select case p_plan || ':' || p_period
-    when 'basic:week'    then 299
-    when 'basic:month'   then 999
-    when 'premium:week'  then 599
-    when 'premium:month' then 1499
+    when 'basic:week'    then 199
+    when 'basic:month'   then 700
+    when 'premium:week'  then 299
+    when 'premium:month' then 999
   end
 $$;
 create or replace function public.plan_days(p_period text)

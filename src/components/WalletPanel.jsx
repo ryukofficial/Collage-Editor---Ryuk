@@ -424,7 +424,7 @@ function PlanCard({ plan, onOpen }) {
           <b>Free · pay per use</b>
         </div>
         <p>Auto Collage from ₹{AUTO_COLLAGE_PRICE} when you add skins · Ryuk exports from ₹20 · PNG always free</p>
-        {onOpen && <button type="button" className="wal-plan-btn" onClick={go}><Crown size={16} /> Go unlimited · from ₹299/week</button>}
+        {onOpen && <button type="button" className="wal-plan-btn" onClick={go}><Crown size={16} /> Go unlimited · from ₹199/week</button>}
       </div>
     )
   }
