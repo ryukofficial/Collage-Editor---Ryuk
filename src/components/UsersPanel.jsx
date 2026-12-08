@@ -216,8 +216,6 @@ function Mini({ k, v }) {
 // Paytm checker: is it logged in, paste a fresh login, recent top-ups
 function PaytmCard({ users }) {
   const [st, setSt] = useState(null)
-  const [open, setOpen] = useState(false)
-  const [cookie, setCookie] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [orders, setOrders] = useState(null)
@@ -227,16 +225,6 @@ function PaytmCard({ users }) {
   const loadOrders = () => paytmAdmin('recent').then(d => setOrders(d.orders || [])).catch(() => setOrders([]))
   useEffect(() => { status(); loadOrders() }, [])
 
-  const save = async () => {
-    if (cookie.trim().length < 20) { setMsg('Paste the whole Header String from Cookie-Editor.'); return }
-    setBusy(true); setMsg('')
-    try {
-      const r = await paytmAdmin('login', { cookie: cookie.trim(), ua: navigator.userAgent })
-      setMsg(r.message || (r.ok ? 'Saved.' : 'Not saved.'))
-      if (r.ok) { setCookie(''); setOpen(false); status() }
-    } catch (e) { setMsg(walletError(e)) }
-    setBusy(false)
-  }
   const check = async id => {
     setChecking(id)
     try {
@@ -254,25 +242,13 @@ function PaytmCard({ users }) {
       <div className="row" style={{ alignItems: 'center', gap: 10 }}>
         <span style={{ width: 10, height: 10, borderRadius: 99, background: !st ? 'var(--text-4)' : good ? 'var(--green)' : 'var(--red)', flexShrink: 0 }} />
         <div className="grow">
-          <div style={{ fontWeight: 700, fontSize: 14 }}>Paytm payments {!st ? '…' : good ? 'connected' : st.reachable ? 'logged out' : 'checker unreachable'}</div>
-          <div className="tiny muted">{good ? 'Top-ups are added automatically.' : 'Top-ups wait until you paste a fresh Paytm login.'}</div>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>Paytm payments {!st ? '…' : good ? 'connected' : 'checker unreachable'}</div>
+          <div className="tiny muted">{good ? 'Top-ups are confirmed with Paytm automatically. No login needed.' : 'The payment checker isn\'t answering — top-ups wait until it does. Paid ones are never lost.'}</div>
         </div>
         <button className="btn btn-sm" onClick={() => status(true)}>Check</button>
       </div>
       {st?.lastError && !good && <p className="tiny" style={{ marginTop: 8, color: 'var(--red)' }}>{st.lastError}</p>}
 
-      {!open ? (
-        <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => setOpen(true)}>Paste Paytm login</button>
-      ) : (
-        <div style={{ marginTop: 10 }}>
-          <p className="tiny muted" style={{ lineHeight: 1.5, marginBottom: 6 }}>Firefox → dashboard.paytm.com (log in) → Cookie-Editor → Export → Header String → paste here. Then close the Paytm tab — never tap Logout. It goes straight to the checker and isn't saved on this site.</p>
-          <textarea className="field" style={{ height: 90, padding: 10, fontSize: 12 }} value={cookie} onChange={e => setCookie(e.target.value)} placeholder="Paste Header String" aria-label="Paytm login Header String" />
-          <div className="row" style={{ gap: 8, marginTop: 8 }}>
-            <button className="btn btn-primary btn-sm" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save login'}</button>
-            <button className="btn btn-sm" onClick={() => { setOpen(false); setCookie('') }}>Cancel</button>
-          </div>
-        </div>
-      )}
       {msg && <p className="small" style={{ marginTop: 8 }}>{msg}</p>}
 
       <div className="h3" style={{ margin: '14px 0 6px', fontSize: 14 }}>Recent top-ups</div>
