@@ -337,8 +337,8 @@ export const paytmAdmin = (action, extra = {}) => api('paytm', { json: { action,
 // ── Plans: Basic / Premium, weekly or monthly, on up to 2 devices ───────────
 // Prices shown here; the server (supabase/plans.sql) decides what is charged.
 export const PLANS = {
-  basic:   { name: 'Basic',   week: 299, month: 999,  perks: ['Unlimited Auto Collage', '50% off Ryuk exports', '50% off Ryuk Profile HD', 'Free PNG export', 'Use on 2 devices'] },
-  premium: { name: 'Premium', week: 599, month: 1499, perks: ['Unlimited Auto Collage', 'Unlimited Ryuk exports', 'Unlimited Ryuk Profile HD', 'Free PNG export', 'Use on 2 devices'] },
+  basic:   { name: 'Basic',   week: 199, month: 700,  perks: ['Unlimited Auto Collage', '50% off Ryuk exports', '50% off Ryuk Profile HD', 'Free PNG export', 'Use on 2 devices'] },
+  premium: { name: 'Premium', week: 299, month: 999,  perks: ['Unlimited Auto Collage', 'Unlimited Ryuk exports', 'Unlimited Ryuk Profile HD', 'Free PNG export', 'Use on 2 devices'] },
 }
 // a random id for this browser, kept on the phone; the server allows 2 per plan
 export function deviceId() {
