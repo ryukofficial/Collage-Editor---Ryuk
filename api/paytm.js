@@ -1,14 +1,12 @@
 // POST /api/paytm — wallet top-ups by UPI to the owner's Paytm Business account.
-// The payment is confirmed by the Paytm checker on the Ryuk relay server, which
-// reads the Paytm for Business dashboard (the QR's order id comes back there as
-// merchantTransId). Money is added only when ALL of these hold:
+// The payment is confirmed by Paytm's keyless order-status lookup, made for us by
+// the Ryuk relay server (Paytm blocks cloud servers, not the relay). Money is added only when ALL of these hold:
 //   the order id matches exactly · the payment went to OUR Paytm MID ·
 //   the amount equals the top-up · that Paytm payment hasn't paid another top-up.
 //
 //   { action: 'create', amount }   → { orderId, amount, link }        (logged-in user)
 //   { action: 'check', orderId }   → { state: 'paid' | 'pending' | 'checker_down', balance? }
-//   { action: 'status' }           → checker status                    (admin)
-//   { action: 'login', cookie, ua }→ hands a fresh Paytm login to the checker (admin; never stored here)
+//   { action: 'status' }           → is the relay answering for this store (admin)
 //   { action: 'recent' }           → last top-ups                      (admin)
 //   { action: 'check', orderId }   from an admin may check anyone's top-up
 import crypto from 'node:crypto'
@@ -56,23 +54,41 @@ async function isAdmin(token) {
 }
 
 // Ask the checker about one top-up and add the money if every rule holds
+// Ask Paytm (through the relay, keyless order-status) about one top-up and add the money
+// only if Paytm says TXN_SUCCESS for OUR MID and THIS exact order id, for the exact amount.
+// The order id Paytm knows is the one in the QR's UPI "tr" field: our RC… id.
+async function orderStatus(orderId) {
+  try {
+    const d = await dash('order', { mid: MID(), orderId }, 25_000)
+    if (d.state === 'ok' && d.paytm && typeof d.paytm === 'object') {
+      const p = {}
+      for (const [k, v] of Object.entries(d.paytm)) p[k] = String(v ?? '')
+      return { state: 'ok', paytm: p }
+    }
+    return { state: 'error', message: String(d.message ?? 'unexpected answer').slice(0, 200) }
+  } catch (e) {
+    return { state: 'error', message: String(e.message).slice(0, 200) }
+  }
+}
+
 async function check(o) {
   if (o.status === 'paid') return { state: 'paid' }
-  // the checker reads the last 2 days of payments: older top-ups are for the admin to settle
-  if (Date.now() - Date.parse(o.created_at) > 3 * 86400e3) return { state: 'review', note: 'older than 3 days: check Paytm and add by hand if paid' }
-  let d
-  try { d = await dash('find', { orderId: o.order_id }, 25_000) } catch { return { state: 'checker_down' } }
-  if (d.state === 'logged_out') return { state: 'checker_down' }
-  if (d.state !== 'ok') return { state: 'checker_down' }
-  const f = d.found
-  if (!f) return { state: 'pending' }
-  if (String(f.orderId) !== o.order_id) return { state: 'pending' }
-  if (String(f.mid || '') !== MID()) return { state: 'pending', note: 'paid to another Paytm account' }
-  const paise = Number(f.paise)
-  if (!Number.isInteger(paise) || paise <= 0 || !f.txnId) return { state: 'pending' }
+  const r = await orderStatus(o.order_id)
+  if (r.state !== 'ok') return { state: 'checker_down', note: r.message }
+  const p = r.paytm
+  if (p.STATUS !== 'TXN_SUCCESS') {
+    // 334 = Paytm hasn't seen this order yet; anything else failed is still "not paid" for the customer
+    return p.STATUS === 'TXN_FAILURE' && p.RESPCODE !== '334' ? { state: 'pending', note: `Paytm: ${p.RESPMSG || 'failed'}` } : { state: 'pending' }
+  }
+  if (p.ORDERID !== o.order_id) return { state: 'pending', note: 'order id mismatch in Paytm reply' }
+  if (p.MID !== MID()) return { state: 'pending', note: 'MID mismatch in Paytm reply' }
+  if (!p.TXNID) return { state: 'pending' }
+  const paise = Math.round(Number(p.TXNAMOUNT) * 100)
+  if (!Number.isInteger(paise) || paise <= 0) return { state: 'pending' }
   if (paise !== o.amount * 100) return { state: 'review', note: `paid ₹${paise / 100}, top-up was ₹${o.amount}` }
   try {
-    const rows = await rpcService('svc_paytm_paid', { p_order: o.order_id, p_amount: paise / 100, p_payment: String(f.txnId) })
+    // svc_paytm_paid checks the amount again and that this Paytm txn hasn't paid another top-up
+    const rows = await rpcService('svc_paytm_paid', { p_order: o.order_id, p_amount: paise / 100, p_payment: p.TXNID })
     const row = Array.isArray(rows) ? rows[0] : rows
     return { state: 'paid', balance: row?.balance ?? null }
   } catch {
@@ -113,24 +129,14 @@ export default handler(['POST'], async (req, res) => {
   if (!(await isAdmin(token))) throw httpError(403, 'not_admin')
 
   if (action === 'status') {
-    try {
-      const d = await dash('status', body.check ? { check: true } : {}, body.check ? 25_000 : 8_000)
-      send(res, 200, { reachable: true, loggedIn: d.loggedIn === true, lastOkAt: d.lastOkAt || null, loggedOutAt: d.loggedOutAt || null, lastError: d.lastError ? String(d.lastError).slice(0, 200) : null })
-    } catch (e) {
-      send(res, 200, { reachable: false, loggedIn: false, lastError: String(e.message).slice(0, 200) })
-    }
+    // no login any more: just check that the relay answers for this store
+    const r = await orderStatus('RCZZZZZZZZZZZZZZ')
+    send(res, 200, { reachable: r.state === 'ok', loggedIn: r.state === 'ok', keyless: true, lastError: r.state === 'ok' ? null : r.message })
     return
   }
 
   if (action === 'login') {
-    const cookie = String(body.cookie || '').trim()
-    if (cookie.length < 20 || cookie.length > 12_000) throw httpError(400, 'invalid_request')
-    try {
-      const d = await dash('login', { cookie, ua: String(body.ua || '').slice(0, 400) }, 60_000)
-      send(res, 200, { ok: d.ok === true, message: String(d.message || '').slice(0, 300) })
-    } catch (e) {
-      send(res, 200, { ok: false, message: `Couldn't reach the checker: ${String(e.message).slice(0, 160)}` })
-    }
+    send(res, 200, { ok: true, message: 'No Paytm login is needed any more — payments are confirmed automatically.' })
     return
   }
 
