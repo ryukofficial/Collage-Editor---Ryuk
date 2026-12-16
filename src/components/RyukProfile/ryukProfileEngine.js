@@ -84,73 +84,114 @@ function itemPiece(img) {
 // the grid on the right. Find that frame (long straight yellow lines) and cut
 // out what is inside it. If no frame is found, the first item of the grid is used.
 function selectedEffect(img) {
-  // 1) the usual place: the grid on the right of the Effects screen
-  const s = img.height / REF_H;
-  const inGrid = findYellowFrame(img, mapRect(img, BOX.effectArea, 'right'));
-  // 2) anywhere on the right part of the screen (other screens, other layouts)
-  const right = { x: img.width * 0.4, y: 0, w: img.width * 0.6, h: img.height };
-  // 3) any yellow outline (rounded or curved frames, emote wheel slots)
-  const found = inGrid || findYellowFrame(img, right) || findYellowOutline(img, right);
-  if (!found) return null;                     // no yellow frame: don't guess (that gave map pieces before)
-  const inset = 7 * s;
-  return cropTo(img, { x: found.x + inset, y: found.y + inset, w: found.w - 2 * inset, h: found.h - 2 * inset });
+  const f = findSelectedFrame(img);
+  if (!f) return null;                         // no yellow frame: don't guess (that gave map pieces before)
+  const inset = Math.max(2, f.w * 0.04);       // just inside the frame line
+  return cropTo(img, { x: f.x + inset, y: f.y + inset, w: f.w - 2 * inset, h: f.h - 2 * inset });
 }
 
-// Finds a square yellow frame (the item in use) inside rectangle `area` of `img`.
+// Phones and tablets show the game at different sizes: on a 20:9 phone the UI
+// follows the screen height, on a 4:3 or 16:10 tablet it follows the width.
+// So the search runs at both sizes (when they differ) and on the whole right
+// part of the screen, not only where the grid sits on one phone.
+function findSelectedFrame(img) {
+  const scales = [img.height / REF_H];
+  const sw = img.width / REF_W;
+  if (Math.abs(sw - scales[0]) / scales[0] > 0.12) scales.push(sw);
+  const right = { x: img.width * 0.35, y: 0, w: img.width * 0.65, h: img.height };
+  let best = null;
+  for (const loose of [false, true]) {               // first true yellow, then paler / thinner lines
+    for (const s of scales) {
+      const f = findYellowFrame(img, right, s, loose);
+      if (f && (!best || f.score > best.score)) best = f;
+    }
+    if (best) return best;
+  }
+  for (const s of scales) { const f = findYellowOutline(img, right, s); if (f) return f; }
+  return null;
+}
+
+// "Yellow" by colour shade, not exact numbers: screens, colour modes (vivid,
+// natural), dark mode filters and JPEG compression all shift the exact values.
+function yellowMask(d, n, loose = false) {
+  const Y = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b), mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    if (mx < (loose ? 150 : 170) || mx - mn < mx * (loose ? 0.38 : 0.45)) continue;  // bright and colourful
+    let h;                                                  // hue in degrees
+    if (mx === r) h = 60 * (((g - b) / (mx - mn)) % 6); else if (mx === g) h = 60 * ((b - r) / (mx - mn) + 2); else h = 60 * ((r - g) / (mx - mn) + 4);
+    if (h < 0) h += 360;
+    if (h >= (loose ? 30 : 34) && h <= (loose ? 66 : 62)) Y[i] = 1;
+  }
+  return Y;
+}
+
+// Finds a square yellow frame (the item in use) inside rectangle `area` of `img`,
+// with the picture scaled by `s` (1 = the reference 1080-px-high screen).
 // Looks for a top and a bottom yellow line of the same length, joined by yellow
 // left and right sides, so other yellow marks on the screen are ignored.
-function findYellowFrame(img, area) {
-  const s = img.height / REF_H;
+function findYellowFrame(img, area, s = img.height / REF_H, loose = false) {
   const aw = Math.max(1, Math.round(area.w / s)), ah = Math.max(1, Math.round(area.h / s));
   const c = canvas(aw, ah), g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(img, area.x, area.y, area.w, area.h, 0, 0, aw, ah);
-  const d = g.getImageData(0, 0, aw, ah).data;
-  const Y = new Uint8Array(aw * ah);
-  for (let i = 0; i < aw * ah; i++) {
-    const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
-    Y[i] = r > 200 && gg > 160 && b < 130 && r - b > 100 ? 1 : 0;
-  }
-  // horizontal yellow runs of 70 px or more: [y, x1, x2]
+  const Y = yellowMask(g.getImageData(0, 0, aw, ah).data, aw * ah, loose);
+  // horizontal yellow runs of 45 px or more (small gaps from glow/compression allowed): [y, x1, x2]
   const runs = [];
   for (let y = 0; y < ah; y++) {
-    let st = -1;
+    let st = -1, last = -1;
     for (let x = 0; x <= aw; x++) {
-      const on = x < aw && Y[y * aw + x];
-      if (on && st < 0) st = x;
-      if (!on && st >= 0) { if (x - st >= 70) runs.push([y, st, x - 1]); st = -1; }
+      const on = x < aw && (Y[y * aw + x] || (y > 0 && Y[(y - 1) * aw + x]));   // 2-px-thick tolerance
+      if (on) { if (st < 0) st = x; last = x; }
+      else if (st >= 0 && x - last > 4) { if (last - st >= 45) runs.push([y, st, last]); st = -1; }
     }
   }
-  const colCover = (x, y1, y2) => { let n = 0; for (let y = y1; y <= y2; y++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx; if (xx >= 0 && xx < aw && Y[y * aw + xx]) { n++; break; } } return n / (y2 - y1 + 1); };
+  if (runs.length > 4000) runs.length = 4000;                                  // a mostly yellow screen: keep it quick
+  const colCover = (x, y1, y2) => { let n = 0; for (let y = y1; y <= y2; y++) for (let dx = -10; dx <= 10; dx++) {   // rounded corners: the side sits a little outside the run's end
+      const xx = x + dx; if (xx >= 0 && xx < aw && Y[y * aw + xx]) { n++; break; } } return n / (y2 - y1 + 1); };
+  const inner = (x1, y1, x2, y2) => {                                          // the inside must not be all yellow (a button)
+    let n = 0, t = 0;
+    for (let y = y1 + 6; y < y2 - 6; y += 3) for (let x = x1 + 6; x < x2 - 6; x += 3) { t++; n += Y[y * aw + x]; }
+    return t ? n / t : 1;
+  };
+  // a frame is a thin line: just inside it the colour must change (a yellow
+  // patch of art or a button is yellow all the way in)
+  const rowFrac = (y, x1, x2) => { let n = 0, t = 0; for (let x = x1; x <= x2; x += 2) { t++; n += Y[y * aw + x]; } return t ? n / t : 1; };
+  const colFrac = (x, y1, y2) => { let n = 0, t = 0; for (let y = y1; y <= y2; y += 2) { t++; n += Y[y * aw + x]; } return t ? n / t : 1; };
+  const thin = (x1, y1, x2, y2) => {
+    const d = 12;
+    if (x2 - x1 < 2 * d + 8 || y2 - y1 < 2 * d + 8) return false;
+    return rowFrac(y1 + d, x1 + d, x2 - d) < 0.5 && rowFrac(y2 - d, x1 + d, x2 - d) < 0.5 &&
+      colFrac(x1 + d, y1 + d, y2 - d) < 0.5 && colFrac(x2 - d, y1 + d, y2 - d) < 0.5;
+  };
   let best = null;
-  for (const [ya, xa1, xa2] of runs) {
-    for (const [yb, xb1, xb2] of runs) {
+  for (let i = 0; i < runs.length; i++) {
+    const [ya, xa1, xa2] = runs[i];
+    for (let j = i + 1; j < runs.length; j++) {
+      const [yb, xb1, xb2] = runs[j];
       const h = yb - ya, w = xa2 - xa1;
-      if (h < 70 || h > 320) continue;
-      if (Math.abs(xa1 - xb1) > 6 || Math.abs(xa2 - xb2) > 6) continue;       // same left and right ends
-      if (w / h < 0.75 || w / h > 1.33) continue;                           // square-ish
+      if (h < 45) continue;
+      if (h > 360) break;                                                      // runs are sorted by y
+      if (Math.abs(xa1 - xb1) > 14 || Math.abs(xa2 - xb2) > 14) continue;     // same left and right ends
+      if (w / h < 0.7 || w / h > 1.45) continue;                              // square-ish
       const cover = (colCover(xa1 + 1, ya, yb) + colCover(xa2 - 1, ya, yb)) / 2;
-      if (cover < 0.75) continue;
-      const score = cover * 1000 + w;                                       // the clearest, then the biggest
+      if (cover < 0.6) continue;
+      if (inner(xa1, ya, xa2, yb) > 0.5 || !thin(xa1, ya, xa2, yb)) continue;
+      const score = Math.min(cover, 0.85) * 1000 + Math.min(w, 300) - Math.abs(w - h) * 4;   // clear enough, then the squarest and biggest
       if (!best || score > best.score) best = { score, x: xa1, y: ya, w, h };
     }
   }
   if (!best) return null;
-  return { x: area.x + best.x * s, y: area.y + best.y * s, w: best.w * s, h: best.h * s };
+  return { score: best.score, x: area.x + best.x * s, y: area.y + best.y * s, w: best.w * s, h: best.h * s };
 }
 
 // A looser search: the biggest yellow outline (a ring of yellow, not a solid
 // yellow button) of item size. Catches rounded, curved or thin frames.
-function findYellowOutline(img, area) {
-  const s = img.height / REF_H;
+function findYellowOutline(img, area, s = img.height / REF_H) {
   const aw = Math.max(1, Math.round(area.w / s)), ah = Math.max(1, Math.round(area.h / s));
   const c = canvas(aw, ah), g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(img, area.x, area.y, area.w, area.h, 0, 0, aw, ah);
-  const d = g.getImageData(0, 0, aw, ah).data;
-  const Y = new Uint8Array(aw * ah);
-  for (let i = 0; i < aw * ah; i++) {
-    const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
-    Y[i] = r > 185 && gg > 135 && b < 140 && r - b > 80 && r >= gg ? 1 : 0;
-  }
+  const Y = yellowMask(g.getImageData(0, 0, aw, ah).data, aw * ah, true);
   const seen = new Uint8Array(aw * ah), stack = new Int32Array(aw * ah);
   let best = null;
   for (let i0 = 0; i0 < aw * ah; i0++) {
@@ -168,7 +209,7 @@ function findYellowOutline(img, area) {
       }
     }
     const w = x2 - x1 + 1, h = y2 - y1 + 1;
-    if (w < 60 || h < 60 || w > 420 || h > 420 || w / h < 0.5 || w / h > 2) continue;
+    if (w < 50 || h < 50 || w > 440 || h > 440 || w / h < 0.5 || w / h > 2) continue;
     if (n / (w * h) > 0.45 || n < 2 * (w + h) * 0.5) continue;           // an outline, not a filled button
     if (!best || w * h > best.w * best.h) best = { x: x1, y: y1, w, h };
   }
@@ -839,3 +880,4 @@ export function hitTest(pieces, L, x, y, one = false) {
 export function toBlob(c, type = 'image/jpeg', q = 0.95) {
   return new Promise((r) => c.toBlob(r, type, q));
 }
+export const __findSelectedFrame = findSelectedFrame;   // for tests
