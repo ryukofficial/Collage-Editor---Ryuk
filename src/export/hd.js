@@ -9,10 +9,34 @@ const ORT_VERSION = '1.29.0'
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`
 const MODEL_URL = '/models/realesrgan-fast.onnx'
 export const AI_MIX = 0.65
-const TILE = 400, OVERLAP = 12
-export const MAX_MINUTES = 20
-// biggest picture the HD export makes (so phones can still open and save it)
-export const MAX_OUT_PIXELS = (navigator.deviceMemory || 4) >= 8 ? 64_000_000 : 32_000_000
+const OVERLAP = 12
+
+// ── How much HD this device can take ─────────────────────────────────────────
+// Small phones ran out of memory (or froze) on the full HD settings, so the
+// work is sized to the device:
+//   full  — 400 px tiles, up to ×2, up to 32–64 MP, 20 min limit
+//   lite  — 200 px tiles (¼ of the memory per step), up to ×1.5, up to 12 MP,
+//           8 min limit, model only downloaded when the export starts
+//   off   — no WebGPU, or a phone with 2 GB or less: HD isn't offered
+let profilePromise = null
+export function hdProfile() {
+  if (!profilePromise) {
+    profilePromise = (async () => {
+      const mem = navigator.deviceMemory || 4                 // GB (Chrome reports 0.25 … 8)
+      const cores = navigator.hardwareConcurrency || 4
+      let adapter = null
+      try { adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null } catch { adapter = null }
+      if (!adapter || adapter.isFallbackAdapter || adapter.info?.isFallbackAdapter) return { ok: false, tier: 'off', why: 'no_webgpu' }
+      if (mem <= 2) return { ok: false, tier: 'off', why: 'small_device' }
+      const maxBuf = Number(adapter.limits?.maxStorageBufferBindingSize || adapter.limits?.maxBufferSize || 0)
+      const lite = mem <= 4 || cores <= 4 || (maxBuf > 0 && maxBuf < 512 * 1024 * 1024) || navigator.connection?.saveData === true
+      return lite
+        ? { ok: true, tier: 'lite', tile: 200, maxOut: 12_000_000, maxK: 1.5, maxMin: 8 }
+        : { ok: true, tier: 'full', tile: 400, maxOut: mem >= 8 ? 64_000_000 : 32_000_000, maxK: 2, maxMin: 20 }
+    })()
+  }
+  return profilePromise
+}
 
 export const fail = code => Object.assign(new Error(code), { code })
 
@@ -36,12 +60,12 @@ let sessionPromise = null
 export function getHdSession() {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      let gpuOk = false
-      try { gpuOk = !!(navigator.gpu && await navigator.gpu.requestAdapter()) } catch { gpuOk = false }
-      if (!gpuOk && !window.__ryukAllowCpuUpscale) throw fail('no_webgpu')
+      const prof = await hdProfile()
+      const gpuOk = prof.ok
+      if (!gpuOk && !window.__ryukAllowCpuUpscale) throw fail(prof.why || 'no_webgpu')
       const ort = await loadOrt()
       ort.env.wasm.wasmPaths = ORT_BASE
-      ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1)
+      ort.env.wasm.numThreads = Math.min(prof.tier === 'lite' ? 2 : 4, navigator.hardwareConcurrency || 1)
       let model = null
       for (let i = 0; i < 4 && !model; i++) {
         try {
@@ -51,17 +75,17 @@ export function getHdSession() {
         } catch (e) { if (i === 3) throw fail('upscaler_unavailable'); await new Promise(r => setTimeout(r, 1000 * (i + 1))) }
       }
       const session = await ort.InferenceSession.create(model, { executionProviders: [gpuOk ? 'webgpu' : 'wasm'], graphOptimizationLevel: 'all' })
-      return { ort, session }
+      model = null                                            // the session has its own copy
+      return { ort, session, tile: prof.tile || 200 }
     })()
     sessionPromise.catch(() => { sessionPromise = null })
   }
   return sessionPromise
 }
-// Warm up (download the model) without blocking anything.
-export function preloadHd() { getHdSession().catch(() => {}) }
-export async function hdSupported() {
-  try { return !!(navigator.gpu && await navigator.gpu.requestAdapter()) } catch { return false }
-}
+// Warm up (download the model) without blocking anything — only on phones
+// with room to spare; small phones load it when the export actually starts.
+export async function preloadHd() { if ((await hdProfile()).tier === 'full') getHdSession().catch(() => {}) }
+export async function hdSupported() { return (await hdProfile()).ok }
 
 // RGBA ImageData → AI ×4 → RGBA
 async function aiUpscale4(S, img) {
@@ -69,7 +93,9 @@ async function aiUpscale4(S, img) {
   const w = img.width, h = img.height, n = w * h, d = img.data
   const input = new Float32Array(3 * n)
   for (let i = 0; i < n; i++) { input[i] = d[i * 4] / 255; input[n + i] = d[i * 4 + 1] / 255; input[2 * n + i] = d[i * 4 + 2] / 255 }
-  const out = await session.run({ input: new ort.Tensor('float32', input, [1, 3, h, w]) })
+  const tensor = new ort.Tensor('float32', input, [1, 3, h, w])
+  const out = await session.run({ input: tensor })
+  tensor.dispose?.()
   const o = out.output.data, W = w * 4, H = h * 4, N = W * H
   const rgba = new Uint8ClampedArray(N * 4)
   for (let i = 0; i < N; i++) { rgba[i * 4] = o[i] * 255 + 0.5; rgba[i * 4 + 1] = o[N + i] * 255 + 0.5; rgba[i * 4 + 2] = o[2 * N + i] * 255 + 0.5; rgba[i * 4 + 3] = 255 }
@@ -81,7 +107,7 @@ export const makeCanvas = (w, h) => { const c = document.createElement('canvas')
 const ctx2d = c => { const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; return x }
 
 // counts tiles, estimates the time left, stops if it would take too long
-export function makeClock(totalTiles, onProgress, isCancelled) {
+export function makeClock(totalTiles, onProgress, isCancelled, maxMinutes = 20) {
   const t0 = performance.now()
   return {
     done: 0,
@@ -90,17 +116,19 @@ export function makeClock(totalTiles, onProgress, isCancelled) {
       this.done++
       const perTile = (performance.now() - t0) / this.done
       const leftMin = (perTile * (totalTiles - this.done)) / 60000
-      if (this.done === 3 && leftMin > MAX_MINUTES) throw fail('too_slow')
+      if (this.done === 3 && leftMin > maxMinutes) throw fail('too_slow')
       onProgress(this.done / totalTiles, Math.max(1, Math.round(leftMin)))
     },
   }
 }
-export const tilesOf = (w, h) => Math.ceil(w / TILE) * Math.ceil(h / TILE)
+export const tilesOf = (w, h, tile = 400) => Math.ceil(w / tile) * Math.ceil(h / tile)
 
 // Upscales rectangle (rx, ry, rw, rh) of `src` with the AI in overlapping tiles,
 // drawing it at scale k into `dst` (already holding the smooth enlarge).
 async function upscaleRect(S, src, rx, ry, rw, rh, dst, k, clock) {
+  const TILE = S.tile || 400
   const sctx = src.getContext('2d', { willReadFrequently: true })
+  const upC = makeCanvas(1, 1)                             // one canvas reused for every tile
   for (let ty = 0; ty < rh; ty += TILE) {
     for (let tx = 0; tx < rw; tx += TILE) {
       const tw = Math.min(TILE, rw - tx), th = Math.min(TILE, rh - ty)
@@ -109,7 +137,7 @@ async function upscaleRect(S, src, rx, ry, rw, rh, dst, k, clock) {
       const tile = sctx.getImageData(rx + ax, ry + ay, bx - ax, by - ay)
       const up = await aiUpscale4(S, tile)
       clock.tick()
-      const upC = makeCanvas(up.width, up.height)
+      if (upC.width !== up.width || upC.height !== up.height) { upC.width = up.width; upC.height = up.height }
       upC.getContext('2d').putImageData(new ImageData(up.data, up.width, up.height), 0, 0)
       const sx = (tx - ax) * 4, sy = (ty - ay) * 4
       const X0 = Math.round((rx + tx) * k), Y0 = Math.round((ry + ty) * k)
@@ -117,10 +145,10 @@ async function upscaleRect(S, src, rx, ry, rw, rh, dst, k, clock) {
       dst.globalAlpha = AI_MIX
       dst.drawImage(upC, sx, sy, tw * 4, th * 4, X0, Y0, X1 - X0, Y1 - Y0)
       dst.globalAlpha = 1
-      upC.width = upC.height = 1
-      await new Promise(r => setTimeout(r, 0))
+      await new Promise(r => setTimeout(r, 0))            // let the page breathe between tiles
     }
   }
+  upC.width = upC.height = 1
 }
 
 // Logo areas: smooth enlarge + light sharpen (no AI), soft-blended in.

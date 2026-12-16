@@ -39,8 +39,10 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
   const due = myPlan === 'premium' ? 0 : myPlan === 'basic' ? Math.ceil(fullDue / 2) : fullDue
   const wallet = useWallet()
   const [look, setLook] = useState(() => pref('ryuk_export_look', 'free'))
-  const [hd, setHd] = useState(() => pref('ryuk_hd_upscale', '1') !== '0')
-  const [hdOk, setHdOk] = useState(null)
+  const [hdProf, setHdProf] = useState(null)                // what this device can take (see hd.js)
+  const hdOk = hdProf ? hdProf.ok : null
+  // small phones start with HD off (they can still switch it on)
+  const [hd, setHd] = useState(() => pref('ryuk_hd_upscale', '') === '1' || (pref('ryuk_hd_upscale', '') === '' && (navigator.deviceMemory || 4) > 4))
   const [phase, setPhase] = useState('options')       // options | working | pay | done
   const [prog, setProg] = useState({ p: 0, label: '' })
   const [hdInfo, setHdInfo] = useState(null)
@@ -51,13 +53,13 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
   const paid = look !== 'free'
 
   useEffect(() => {
-    import('./hd.js').then(m => m.hdSupported()).then(setHdOk).catch(() => setHdOk(false))
+    import('./hd.js').then(m => m.hdProfile()).then(setHdProf).catch(() => setHdProf({ ok: false, why: 'no_webgpu' }))
     import('./effect.js').then(m => m.prefetchEffect()).catch(() => {})
   }, [])
   useEffect(() => { if (paid && hd && hdOk) import('./hd.js').then(m => m.preloadHd()).catch(() => {}) }, [paid, hd, hdOk])
 
   const plan = useMemo(() => planExport(items, banner, { paid }), [items, banner, paid])
-  const hdK = useMemo(() => Math.min(2, Math.sqrt((navigator.deviceMemory || 4) >= 8 ? 64e6 / (plan.W * plan.H) : 32e6 / (plan.W * plan.H))), [plan])
+  const hdK = useMemo(() => Math.min(hdProf?.maxK || 2, Math.sqrt((hdProf?.maxOut || 32e6) / (plan.W * plan.H))), [plan, hdProf])
   const willHd = paid && hd && hdOk && hdK >= 1.1
   const outSize = willHd ? fmtMP(plan.cols * Math.round(plan.cell * hdK), Math.round(plan.bannerH * hdK) + plan.rows * Math.round(plan.cell * hdK)) : fmtMP(plan.W, plan.H)
 
@@ -83,8 +85,9 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
         const session = await m.getHdSession()
         const p = planExport(items, banner, { paid, hdK })
         const cells = items.length
-        const tiles = cells * m.tilesOf(p.cell, p.cell) + (p.bannerH ? m.tilesOf(p.W, p.bannerH) + Math.ceil(p.bannerH / 400) : 0)
-        hdOpt = { session, k: hdK, clock: m.makeClock(tiles, (f, mins) => setHdInfo({ f, mins }), () => skipHd.current) }
+        const T = session.tile || 400
+        const tiles = cells * m.tilesOf(p.cell, p.cell, T) + (p.bannerH ? m.tilesOf(p.W, p.bannerH, T) + Math.ceil(p.bannerH / 400) : 0)
+        hdOpt = { session, k: hdK, clock: m.makeClock(tiles, (f, mins) => setHdInfo({ f, mins }), () => skipHd.current, hdProf?.maxMin || 20) }
       }
       return exportCollage(items, {
         bg, banner, look: paid ? look : null, hd: hdOpt, signal: c.signal,
@@ -97,7 +100,7 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
         out = await run(willHd)
       } catch (err) {
         if (!willHd || err?.name === 'AbortError' && !skipHd.current) throw err
-        const why = { no_webgpu: "This browser can't run HD (it needs Chrome with WebGPU).", too_slow: 'HD would take too long on this phone.', cancelled: 'HD skipped.' }[err?.code] ||
+        const why = { no_webgpu: "This browser can't run HD (it needs Chrome with WebGPU).", small_device: 'This phone is too small for HD.', too_slow: 'HD would take too long on this phone.', cancelled: 'HD skipped.' }[err?.code] ||
           (skipHd.current ? 'HD skipped.' : "HD couldn't run on this phone.")
         console.warn('[hd]', err?.code || err?.message)
         note = `${why} Exported without HD.`
@@ -205,7 +208,7 @@ export default function ExportSheet({ onClose, onOpenWallet }) {
                 <button className="ex-item" onClick={toggleHd} disabled={hdOk === false} style={{ opacity: hdOk === false ? 0.6 : 1 }}>
                   <span className="grow">
                     <span className="ex-item-t">HD ×2 enhance</span>
-                    <span className="ex-item-s">{hdOk === false ? 'Needs Chrome with WebGPU' : hdK < 1.1 ? 'Already at the largest size' : 'Free · runs on your phone'}</span>
+                    <span className="ex-item-s">{hdOk === false ? (hdProf?.why === 'small_device' ? 'Needs a phone with more memory' : 'Needs Chrome with WebGPU') : hdK < 1.1 ? 'Already at the largest size' : hdProf?.tier === 'lite' ? 'Free · light mode for this phone (×1.5)' : 'Free · runs on your phone'}</span>
                   </span>
                   <span className={`switch ${willHd ? 'on' : ''}`} />
                 </button>
